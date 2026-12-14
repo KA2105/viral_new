@@ -22,6 +22,17 @@ model User {
   bio             String?
   website         String?
   avatarUri       String?
+  coverUri        String?
+  proGiftUntil    DateTime?
+  proGiftLifetime Boolean   @default(false)
+  proGiftGrantedBy Int?
+  subscriptionExpiresAt DateTime?
+  purchaseAccountToken String? @unique
+  purchases ProPurchase[]
+  chains ViralChain[]
+  chainMemberships ChainMember[]
+  chainProofs ChainCompletion[]
+  chainMediaFiles ChainMedia[]
 
   email           String?   @unique
   phone           String?   @unique
@@ -122,7 +133,14 @@ model Task {
 }
 
 model Post {
+  chainId Int?
+  chain ViralChain? @relation(fields: [chainId], references: [id], onDelete: Cascade)
+  chainEventKey String? @unique
+  audience String @default("public")
   id           Int       @id @default(autoincrement())
+  originalPostId Int?
+  originalPost Post? @relation("Reposts", fields: [originalPostId], references: [id], onDelete: Cascade)
+  reposts Post[] @relation("Reposts")
 
   // Kart bilgileri
   taskTitle    String?
@@ -174,6 +192,61 @@ model Post {
 
   @@index([createdAt])
   @@index([userId])
+  @@unique([userId, originalPostId], name: "uniq_user_repost", map: "uniq_user_repost")
+}
+
+model ProPurchase {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store String
+  originalId String
+  productId String
+  expiresAt DateTime
+  verificationData String
+  verifiedAt DateTime @default(now())
+  @@unique([store, originalId], name: "uniq_store_purchase", map: "uniq_store_purchase")
+  @@index([userId, expiresAt])
+}
+
+model ViralChain {
+  moderationStatus String @default("pending")
+  moderationReason String?
+  reviewedBy Int?
+  reviewedAt DateTime?
+  rulesAcceptedAt DateTime?
+  proofType String @default("text")
+  mediaIds String @default("[]")
+  posts Post[]
+  completions ChainCompletion[]
+  targetMemberCount Int @default(10)
+  id Int @id @default(autoincrement())
+  creatorId Int
+  creator User @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  title String
+  description String
+  isPrivate Boolean @default(false)
+  endsAt DateTime?
+  archived Boolean @default(false)
+  lastActivityAt DateTime @default(now())
+  remindedAt DateTime?
+  createdAt DateTime @default(now())
+  members ChainMember[]
+  @@index([creatorId, createdAt])
+  @@index([archived, lastActivityAt])
+}
+
+model ChainMember {
+  id Int @id @default(autoincrement())
+  chainId Int
+  chain ViralChain @relation(fields: [chainId], references: [id], onDelete: Cascade)
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentMemberId Int?
+  inviteCode String @unique
+  joinedAt DateTime @default(now())
+  @@unique([chainId, userId], name: "uniq_chain_member", map: "uniq_chain_member")
+  @@index([chainId, parentMemberId])
 }
 
 model Like {
@@ -317,4 +390,49 @@ model DirectMessage {
 
   @@index([senderId, recipientId, createdAt])
   @@index([recipientId, read, createdAt])
+}
+
+model ChainCompletion {
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ id Int @id @default(autoincrement())
+ chainId Int
+ chain ViralChain @relation(fields: [chainId], references: [id], onDelete: Cascade)
+ userId Int
+ text String
+ mediaIds String @default("[]")
+ status String @default("pending")
+ reviewReason String?
+ reviewedBy Int?
+ reviewedAt DateTime?
+ createdAt DateTime @default(now())
+ @@unique([chainId, userId], name: "uniq_chain_completion")
+ @@index([status, createdAt])
+}
+model ChainMedia {
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ id String @id
+ userId Int
+ kind String
+ filename String
+ mime String
+ duration Float?
+ size Int
+ createdAt DateTime @default(now())
+ @@index([userId])
+}
+
+model AdCampaign {
+ id Int @id @default(autoincrement())
+ brand String
+ title String
+ body String
+ mediaIds String @default("[]")
+ destinationUrl String
+ active Boolean @default(false)
+ startsAt DateTime?
+ endsAt DateTime?
+ createdBy Int
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@index([active, startsAt, endsAt])
 }

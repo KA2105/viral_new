@@ -1,7 +1,15 @@
-﻿import dotenv from 'dotenv';
+import { registerAds } from './ads';
+import { chainPostVisible, attachChainCards } from './chainContent';
+import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
+import { bridgeRouter } from './bridge';
+import { registerPro } from './pro';
+import { registerChains } from './chains';
+import { proPolicy } from './proPolicy';
+import { readVideoDuration } from './videoDuration';
+import { createRepost } from './reposts';
 import cors from 'cors';
 import { PrismaClient, Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
@@ -187,6 +195,10 @@ function authMiddleware(req: express.Request, res: express.Response, next: expre
 
 // âœ… Her istekte token varsa Ã§Ã¶z
 app.use(authMiddleware);
+app.use('/bridge', bridgeRouter);
+registerPro(app, prisma);
+registerChains(app, prisma);
+registerAds(app, prisma);
 
 // -------------------- Helpers --------------------
 
@@ -424,7 +436,7 @@ function ensureUploadsDirs() {
 ensureUploadsDirs();
 
 // âœ… Static yayÄ±n: /uploads/... artÄ±k tÃ¼m cihazlardan eriÅŸilebilir
-app.use('/uploads', express.static(UPLOADS_ROOT));
+app.use('/uploads', express.static(UPLOADS_ROOT, { dotfiles: 'deny' }));
 
 // ✅ Dış paylaşım önizlemesi için gerçek PNG asset.
 // SVG, bazı sosyal platformların link önizleme tarayıcılarında desteklenmediği için
@@ -500,7 +512,7 @@ const uploadImage = multer({
   storage: imageStorage,
   limits: {
     fileSize: 100 * 1024 * 1024, // tek dosya Ã¼st limiti
-    files: 10,                   // array upload iÃ§in max 10
+    files: 20,                   // array upload iÃ§in max 10
   },
 });
 
@@ -572,7 +584,7 @@ app.post('/upload/avatar', uploadAvatar.single('file'), async (req, res) => {
 });
 
 // âœ… Ã‡oklu foto upload
-app.post('/uploads/images', uploadImage.array('files', 10), async (req, res) => {
+app.post('/uploads/images', uploadImage.array('files', 20), async (req, res) => {
   try {
     const files = ((req as any).files || []) as Express.Multer.File[];
 
@@ -599,7 +611,7 @@ app.post('/uploads/images', uploadImage.array('files', 10), async (req, res) => 
 });
 
 // âœ… Alias: /upload/images
-app.post('/upload/images', uploadImage.array('files', 10), async (req, res) => {
+app.post('/upload/images', uploadImage.array('files', 20), async (req, res) => {
   try {
     const files = ((req as any).files || []) as Express.Multer.File[];
 
@@ -709,7 +721,8 @@ function toPublicUser(u: any, req?: express.Request) {
     // âœ… PRO / ADMIN / CREATOR + video yetkileri
     role: u.role ?? 'user',
     accountStatus: u.accountStatus ?? 'active',
-    isPro: !!u.isPro,
+    isPro: proPolicy(u).isPro,
+    coverUri: proPolicy(u).canSetCover && u.coverUri ? (req ? toAbsoluteIfPath(req, u.coverUri) : u.coverUri) : null,
     isFeaturedCreator: !!u.isFeaturedCreator,
     maxVideoSeconds:
       typeof u.maxVideoSeconds === 'number' && Number.isFinite(u.maxVideoSeconds)
@@ -800,7 +813,7 @@ function buildUserVideoPolicy(u: any) {
   const role = String(u?.role ?? 'user').trim().toLowerCase() || 'user';
   const accountStatus = String(u?.accountStatus ?? 'active').trim().toLowerCase() || 'active';
   const isAdmin = role === 'admin';
-  const isPro = !!u?.isPro || role === 'pro' || isAdmin;
+  const isPro = proPolicy(u).isPro;
   const isFeaturedCreator = !!u?.isFeaturedCreator || role === 'creator';
   const canUploadLongVideo = !!u?.canUploadLongVideo || isPro || isFeaturedCreator || isAdmin;
 
@@ -822,6 +835,7 @@ function buildUserVideoPolicy(u: any) {
     isFeaturedCreator,
     canUploadLongVideo,
     maxVideoSeconds,
+    maxPhotos: proPolicy(u).maxPhotos,
     videoUploadBlockedUntil: u?.videoUploadBlockedUntil ?? null,
     postUploadBlockedUntil: u?.postUploadBlockedUntil ?? null,
     warningCount: typeof u?.warningCount === 'number' ? u.warningCount : 0,
@@ -3643,13 +3657,24 @@ app.post('/posts', async (req, res) => {
       .filter(Boolean)
       .filter(x => !isLocalOnlyUri(x));
 
+    let verifiedVideoDuration = safeNumberOrNull(videoDurationSeconds);
+    if (safeVideoUri) {
+      const url = new URL(safeVideoUri, getPublicBaseUrl(req));
+      const publicUrl = new URL(getPublicBaseUrl(req));
+      if (url.origin !== publicUrl.origin || !/^\/uploads\/videos\/[a-f0-9]{32}\.[a-z0-9]+$/i.test(url.pathname)) return res.status(400).json({ ok: false, error: 'invalid-video-url' });
+      try { verifiedVideoDuration = await readVideoDuration(path.join(UPLOADS_ROOT, 'videos', path.basename(url.pathname))); }
+      catch { return res.status(400).json({ ok: false, error: 'unsupported-video', message: 'MP4/MOV video metadata is required.' }); }
+    }
     const praisePayload = normalizePraisePostPayload(req.body ?? {});
+    if (safeVideoUri && (verifiedVideoDuration == null || verifiedVideoDuration <= 0)) return res.status(400).json({ ok: false, error: 'video-duration-required' });
 
     const postingUser =
       typeof effectiveUserId === 'number' && Number.isFinite(effectiveUserId) && effectiveUserId > 0
         ? await prisma.user.findUnique({ where: { id: effectiveUserId } })
         : null;
 
+    if (safeImageUris.length > proPolicy(tokenUserId ? postingUser : null).maxPhotos) return res.status(403).json({ ok: false, error: 'photo-limit', maxPhotos: proPolicy(postingUser).maxPhotos });
+    if (safeVideoUri && Number(verifiedVideoDuration) > buildUserVideoPolicy(tokenUserId ? postingUser : null).maxVideoSeconds) return res.status(403).json({ ok: false, error: 'video-duration-limit-exceeded' });
     if (postingUser) {
   const postRestriction = getAccountRestriction(postingUser, 'post');
   if (!postRestriction.ok) {
@@ -3666,7 +3691,7 @@ app.post('/posts', async (req, res) => {
         .json({ ...videoRestriction, ok: false });
     }
 
-        const durationSeconds = safeNumberOrNull(videoDurationSeconds);
+        const durationSeconds = verifiedVideoDuration;
         const policy = buildUserVideoPolicy(postingUser);
         if (durationSeconds != null && durationSeconds > policy.maxVideoSeconds) {
           return res.status(403).json({
@@ -3843,6 +3868,7 @@ app.get('/posts', async (req, res) => {
     }
 
     const posts = await prisma.post.findMany({
+      where: chainPostVisible(req.authUserId || 0),
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
@@ -4331,7 +4357,7 @@ app.get('/posts/:id/comments', async (req, res) => {
       orderBy: { createdAt: 'desc' },
       take: limit,
       include: {
-        user: { select: { id: true, fullName: true, handle: true, avatarUri: true, role: true, isPro: true, isFeaturedCreator: true } },
+        user: { select: { id: true, fullName: true, handle: true, avatarUri: true, role: true, isPro: true, proGiftUntil: true, proGiftLifetime: true, subscriptionExpiresAt: true, isFeaturedCreator: true } },
       },
     });
 
@@ -4360,71 +4386,21 @@ app.get('/posts/:id/comments', async (req, res) => {
 });
 
 // âœ… repost / reshare
-app.post('/feed/:id/repost', async (req, res) => {
+const handleRepost = async (req: express.Request, res: express.Response) => {
   try {
-    const userId = requireUserId(req, res);
-    if (!userId) return;
-
+    const userId = req.authUserId;
+    if (!userId) return res.status(401).json({ ok: false, error: 'unauthorized' });
     const postId = Number(req.params.id);
-    if (!Number.isFinite(postId) || postId <= 0) return res.status(400).json({ ok: false, error: 'postId-invalid' });
-
-    const post = await safeFindPostById(postId);
-    if (!post) return res.status(404).json({ ok: false, error: 'post-not-found' });
-
-    const r = await safeUpdatePostById({
-      id: postId,
-      data: { reshareCount: { increment: 1 } },
-      label: 'repost(increment reshareCount)',
-    });
-
-    const after = await safeFindPostById(postId);
-    const reshareCount =
-      typeof (after as any)?.reshareCount === 'number' && Number.isFinite((after as any).reshareCount)
-        ? Number((after as any).reshareCount)
-        : typeof (post as any)?.reshareCount === 'number' && Number.isFinite((post as any).reshareCount)
-          ? Number((post as any).reshareCount)
-          : 0;
-
-    return res.json({ ok: true, status: r?.ok ? 'updated' : 'skipped', reshareCount });
-  } catch (e) {
-    console.error('[POST /feed/:id/repost] error:', e);
-    return res.status(500).json({ ok: false, error: 'server-error' });
+    if (!Number.isSafeInteger(postId) || postId <= 0) return res.status(400).json({ error: 'invalid-post' });
+    const result = await createRepost(prisma, userId, postId, user => getAccountRestriction(user, 'post').ok);
+    return res.json({ ok: true, postId: result.id, originalPostId: result.originalPostId });
+  } catch (e: any) {
+    return res.status(e?.code === 'P2034' || e?.code === 'P2002' ? 409 : 400).json({ ok: false, error: 'repost-failed' });
   }
-});
+};
+app.post('/feed/:id/repost', handleRepost);
+app.post('/feed/:id/reshare', handleRepost);
 
-app.post('/feed/:id/reshare', async (req, res) => {
-  try {
-    const userId = requireUserId(req, res);
-    if (!userId) return;
-
-    const postId = Number(req.params.id);
-    if (!Number.isFinite(postId) || postId <= 0) return res.status(400).json({ ok: false, error: 'postId-invalid' });
-
-    const post = await safeFindPostById(postId);
-    if (!post) return res.status(404).json({ ok: false, error: 'post-not-found' });
-
-    const r = await safeUpdatePostById({
-      id: postId,
-      data: { reshareCount: { increment: 1 } },
-      label: 'reshare(increment reshareCount)',
-    });
-
-    const after = await safeFindPostById(postId);
-    const reshareCount =
-      typeof (after as any)?.reshareCount === 'number' && Number.isFinite((after as any).reshareCount)
-        ? Number((after as any).reshareCount)
-        : typeof (post as any)?.reshareCount === 'number' && Number.isFinite((post as any).reshareCount)
-          ? Number((post as any).reshareCount)
-          : 0;
-
-    return res.json({ ok: true, status: r?.ok ? 'updated' : 'skipped', reshareCount });
-  } catch (e) {
-    console.error('[POST /feed/:id/reshare] error:', e);
-    return res.status(500).json({ ok: false, error: 'server-error' });
-  }
-});
-
-// âœ… archive
 app.patch('/feed/:id/archive', async (req, res) => {
   try {
     const userId = requireUserId(req, res);
@@ -4606,11 +4582,12 @@ app.get('/feed', async (req, res) => {
     }
 
     const posts = await prisma.post.findMany({
-      ...(cursorWhere ? { where: cursorWhere } : {}),
+      where: { AND: [cursorWhere || {}, chainPostVisible(req.authUserId || 0)] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit,
       include: {
-        user: { select: { id: true, fullName: true, handle: true, avatarUri: true, role: true, isPro: true, isFeaturedCreator: true } },
+        originalPost: { include: { user: { select: { fullName: true, handle: true, avatarUri: true } } } },
+        user: { select: { id: true, fullName: true, handle: true, avatarUri: true, role: true, isPro: true, proGiftUntil: true, proGiftLifetime: true, subscriptionExpiresAt: true, isFeaturedCreator: true } },
       },
     });
 
@@ -4644,11 +4621,19 @@ app.get('/feed', async (req, res) => {
     ...anyP,
 
     user: undefined,
+    originalPost: anyP.originalPost ? { ...anyP.originalPost,
+      id: String(anyP.originalPost.id), title: anyP.originalPost.taskTitle || '', body: '',
+      isTaskCard: !anyP.originalPost.isFreePost && !anyP.originalPost.isPraisePost,
+      authorAvatarUri: anyP.originalPost.user?.avatarUri ? toAbsoluteIfPath(req, anyP.originalPost.user.avatarUri) : null,
+      user: undefined,
+      imageUris: (anyP.originalPost.imageUris || []).map((uri: string) => toAbsoluteIfPath(req, uri)),
+      videoUri: anyP.originalPost.videoUri ? toAbsoluteIfPath(req, anyP.originalPost.videoUri) : null,
+    } : undefined,
 
     author: authorName,
     authorAvatarUri: authorAvatarUrl ?? null,
     authorAvatarUrl: authorAvatarUrl ?? null,
-    authorIsPro: !!((p as any)?.user?.isPro) || String((p as any)?.user?.role ?? '').toLowerCase() === 'pro' || String((p as any)?.user?.role ?? '').toLowerCase() === 'admin',
+    authorIsPro: proPolicy((p as any)?.user).isPro,
     authorIsFeaturedCreator: !!((p as any)?.user?.isFeaturedCreator),
     authorRole: (p as any)?.user?.role ?? 'user',
 
@@ -4724,7 +4709,10 @@ app.get('/feed', async (req, res) => {
     }
 
     // âœ… DEÄÄ°ÅTÄ°: normalized yerine normalizedWithCounts
-    const enriched = await attachLikeCommentMetaToFeedPosts(normalizedWithCounts, req);
+    const embeddedOriginals = normalizedWithCounts.flatMap((p: any) => p.originalPost ? [p.originalPost] : []);
+    const allEnriched = await attachLikeCommentMetaToFeedPosts([...normalizedWithCounts, ...embeddedOriginals], req);
+    const originalsById = new Map(allEnriched.slice(normalizedWithCounts.length).map((p: any) => [String(p.id), p]));
+    const enriched = allEnriched.slice(0, normalizedWithCounts.length).map((p: any) => ({ ...p, originalPost: p.originalPost ? originalsById.get(String(p.originalPost.id)) : undefined }));
 
     // âœ… Like meta uyumu (senin eski â€œKRÄ°TÄ°K FIXâ€ davranÄ±ÅŸÄ±nÄ± koru)
     const final = (enriched || []).map((p: any) => {
@@ -4755,7 +4743,7 @@ app.get('/feed', async (req, res) => {
       };
     });
 
-    return res.json(final);
+    return res.json(await attachChainCards(prisma, final));
   } catch (e) {
     console.error('[GET /feed] error:', e);
     return res.status(500).json({ ok: false, error: 'server-error' });

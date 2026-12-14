@@ -1,0 +1,10 @@
+BEGIN;
+SET LOCAL lock_timeout = '10s';
+SET LOCAL statement_timeout = '120s';
+ALTER TABLE "ViralChain" ADD COLUMN "moderationStatus" TEXT NOT NULL DEFAULT 'pending', ADD COLUMN "moderationReason" TEXT, ADD COLUMN "reviewedBy" INTEGER, ADD COLUMN "reviewedAt" TIMESTAMP(3), ADD COLUMN "rulesAcceptedAt" TIMESTAMP(3), ADD COLUMN "proofType" TEXT NOT NULL DEFAULT 'text', ADD COLUMN "mediaIds" TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE "Post" ADD COLUMN "chainId" INTEGER REFERENCES "ViralChain"("id") ON DELETE CASCADE, ADD COLUMN "chainEventKey" TEXT UNIQUE, ADD COLUMN "audience" TEXT NOT NULL DEFAULT 'public';
+CREATE TABLE "ChainCompletion" ("id" SERIAL PRIMARY KEY,"chainId" INTEGER NOT NULL REFERENCES "ViralChain"("id") ON DELETE CASCADE,"userId" INTEGER NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"text" TEXT NOT NULL,"mediaIds" TEXT NOT NULL DEFAULT '[]',"status" TEXT NOT NULL DEFAULT 'pending',"reviewReason" TEXT,"reviewedBy" INTEGER,"reviewedAt" TIMESTAMP(3),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "ChainCompletion_chainId_userId_key" UNIQUE ("chainId","userId"));
+CREATE INDEX "ChainCompletion_status_createdAt_idx" ON "ChainCompletion"("status","createdAt");
+CREATE TABLE "ChainMedia" ("id" TEXT PRIMARY KEY,"userId" INTEGER NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"kind" TEXT NOT NULL,"filename" TEXT NOT NULL,"mime" TEXT NOT NULL,"duration" DOUBLE PRECISION,"size" INTEGER NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "ChainMedia_userId_idx" ON "ChainMedia"("userId");
+COMMIT;
