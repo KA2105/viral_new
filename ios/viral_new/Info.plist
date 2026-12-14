@@ -40,8 +40,6 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-
-
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -53,7 +51,6 @@
 			</array>
 		</dict>
 	</array>
-
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -85,5 +82,20 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-5583853843074036~7299167712</string>
+	<key>GADDelayAppMeasurementInit</key>
+	<true/>
+	<key>ViralAdMobNativeID</key>
+	<string>ca-app-pub-5583853843074036/2312620254</string>
+	<key>ViralAdMobEnabled</key>
+	<true/>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

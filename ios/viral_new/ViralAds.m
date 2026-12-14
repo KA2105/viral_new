@@ -29,7 +29,7 @@ RCT_EXPORT_MODULE(ViralAds)
 RCT_EXPORT_METHOD(prepare:(BOOL)underAge resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject){
  if(!ViralAdConfigured()){resolve(ViralAdStatus());return;}if(!ViralAdsWaiters)ViralAdsWaiters=[NSMutableArray array];[ViralAdsWaiters addObject:[resolve copy]];if(ViralAdsPreparing)return;ViralAdsPreparing=YES;
  if(ViralLastAge!=(NSInteger)underAge){ViralConsentChecked=NO;ViralLastAge=(NSInteger)underAge;}
- GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating=GADMaxAdContentRatingT;
+  GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating=GADMaxAdContentRatingTeen;
  GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent=@(underAge);
  if(ViralAdTesting()){ViralAdsAllowed=YES;ViralAdInitialize();return;}
  if(ViralConsentChecked){ViralAdsAllowed=UMPConsentInformation.sharedInstance.canRequestAds;ViralAdInitialize();return;}
