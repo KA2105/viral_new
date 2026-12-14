@@ -254,7 +254,7 @@ const MessagesScreen: React.FC<Props> = ({ initialUserId, onClose, onUnreadCount
   const subtitle = activeUserId ? userSubtitle(activeUser) : t('messages.subtitle', 'Viral kullanıcılarıyla birebir sohbet');
 
   return (
-    <SafeAreaView style={styles.root} edges={['bottom']}>
+    <SafeAreaView style={styles.root} edges={[]}>
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

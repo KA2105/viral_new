@@ -1,27 +1,26 @@
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 // src/components/ShareExternalModal.tsx
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useSocialAccounts } from '../store/useSocialAccounts';
 
-const logos = {
+const logos: Record<string, any> = {
   instagram: require('../assets/icons/instagram.png'),
   tiktok: require('../assets/icons/tiktok.png'),
   youtube: require('../assets/icons/youtube.png'),
 };
 
-export default function ShareExternalModal({ visible, onClose, onShare }) {
-  const { connected } = useSocialAccounts();
-
-  const connectedPlatforms = Object.entries(connected)
-    .filter(([_, isOn]) => isOn)
-    .map(([p]) => p);
+export default function ShareExternalModal({ visible, onClose, onShare }: { visible: boolean; onClose: () => void; onShare: (platform: string) => void }) {
+  useTranslation();
+  const connectedPlatforms = useSocialAccounts(s => s.connectedPlatforms).filter(platform => !!logos[platform]);
 
   return (
     <Modal visible={visible} transparent animationType="slide">
       <View style={styles.overlay}>
         <View style={styles.box}>
 
-          <Text style={styles.title}>Bağlı hesaplarda paylaş</Text>
+          <Text style={styles.title}>{i18n.t('sharePanel.title')}</Text>
 
           <View style={styles.row}>
             {connectedPlatforms.map((p) => (
@@ -33,12 +32,12 @@ export default function ShareExternalModal({ visible, onClose, onShare }) {
 
           {connectedPlatforms.length > 1 && (
             <TouchableOpacity style={styles.allButton} onPress={() => onShare('all')}>
-              <Text style={styles.allText}>Tüm hesaplarda paylaş</Text>
+              <Text style={styles.allText}>{i18n.t('sharePanel.shareAll')}</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity style={styles.cancel} onPress={onClose}>
-            <Text style={styles.cancelText}>Vazgeç</Text>
+            <Text style={styles.cancelText}>{i18n.t('common.cancel')}</Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 // src/screens/InstagramLogsScreen.tsx
 import React, { useEffect, useState, useCallback } from 'react';
 import {
@@ -22,6 +24,7 @@ type Props = {
 };
 
 const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
+  useTranslation();
   const [logs, setLogs] = useState<InstagramLogItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -56,7 +59,7 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
     const hasVideo = !!item.videoUri;
     let dateLabel = item.time;
     try {
-      dateLabel = new Date(item.time).toLocaleString('tr-TR');
+      dateLabel = new Date(item.time).toLocaleString(i18n.language);
     } catch {
       // sorun olursa raw string kalsın
     }
@@ -71,7 +74,7 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
         </View>
 
         <Text style={styles.rowUser} numberOfLines={1}>
-          {item.username || 'Bilinmeyen kullanıcı'}
+          {item.username || i18n.t('profile.defaultUser')}
         </Text>
 
         {item.caption ? (
@@ -79,7 +82,7 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
             {item.caption}
           </Text>
         ) : (
-          <Text style={styles.rowCaptionEmpty}>(Caption yok)</Text>
+          <Text style={styles.rowCaptionEmpty}>{i18n.t('logs.noCaption')}</Text>
         )}
 
         {hasVideo && (
@@ -96,10 +99,9 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Instagram paylaşımları</Text>
+        <Text style={styles.headerTitle}>{i18n.t('logs.title')}</Text>
         <Text style={styles.headerSub}>
-          Bu liste, Viral içinden Instagram&apos;a gönderilmek üzere
-          backend&apos;e düşen mock istekleri gösterir.
+          {i18n.t('logs.subtitle')}
         </Text>
 
         <View style={styles.headerActions}>
@@ -108,7 +110,7 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
             style={styles.headerButton}
             activeOpacity={0.8}
           >
-            <Text style={styles.headerButtonText}>Yenile</Text>
+            <Text style={styles.headerButtonText}>{i18n.t('logs.refresh')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -116,9 +118,7 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
             style={[styles.headerButton, styles.headerCloseButton]}
             activeOpacity={0.8}
           >
-            <Text style={[styles.headerButtonText, styles.headerCloseText]}>
-              Kapat
-            </Text>
+            <Text style={[styles.headerButtonText, styles.headerCloseText]}>{i18n.t('common.close')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -126,11 +126,11 @@ const InstagramLogsScreen: React.FC<Props> = ({ navigation, onClose }) => {
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="small" />
-          <Text style={styles.centerText}>Loglar yükleniyor...</Text>
+          <Text style={styles.centerText}>{i18n.t('common.loading')}</Text>
         </View>
       ) : logs.length === 0 ? (
         <View style={styles.center}>
-          <Text style={styles.centerText}>Henüz hiçbir paylaşım logu yok.</Text>
+          <Text style={styles.centerText}>{i18n.t('logs.empty')}</Text>
         </View>
       ) : (
         <FlatList

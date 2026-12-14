@@ -1,3 +1,6 @@
+import {GoogleAdsPrivacy,GoogleAdsTestPreview} from '../components/GoogleAdsPrivacy';
+import AdManagementPanel from '../components/AdManagementPanel';
+import AppIcon from '../components/AppIcon';
 // src/screens/ProfileScreen.tsx
 import React, { useEffect, useState, useMemo } from 'react';
 import {
@@ -28,6 +31,8 @@ import {
 // 🌍 i18n eklemeleri
 import { useTranslation } from 'react-i18next';
 import LanguageSelector from '../components/LanguageSelector';
+import ProPanel from '../components/ProPanel';
+import ChainsPanel from '../components/ChainsPanel';
 
 // ✅ Backend ME entegrasyonu
 import { getMe, putMe, API_BASE_URL } from '../config/api';
@@ -867,7 +872,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
         : t('profile.loadingProfile', 'Profil yükleniyor...');
 
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={['left', 'right']} style={styles.container}>
         <View style={[styles.centerBox, { flex: 1 }]}>
           <ActivityIndicator />
           <Text style={{ marginTop: 10, color: '#666' }}>{msg}</Text>
@@ -877,7 +882,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* Hesap bağlama / kaldırma flash mesajı */}
         {flashMessage && (
@@ -915,6 +920,10 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
           </View>
         </View>
 
+        <ProPanel />
+        <ChainsPanel />
+        <AdManagementPanel />
+        <GoogleAdsPrivacy /><GoogleAdsTestPreview />
         {/* Kişisel bilgiler aç/kapa butonu */}
         <TouchableOpacity
           style={styles.sectionToggleBtn}
@@ -925,15 +934,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.personalSection.title', 'Kişisel bilgiler')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showPersonalSection
-                ? t('profile.personalSection.hide', 'Gizle')
-                : t('profile.personalSection.showEdit', 'Göster / Düzenle')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showPersonalSection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {/* Kişisel bilgiler formu */}
@@ -1068,15 +1071,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.passwordSection.title', 'Şifre Değiştir')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showPasswordSection
-                ? t('profile.section.hide', 'Gizle')
-                : t('profile.section.show', 'Göster')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showPasswordSection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showPasswordSection && (
@@ -1152,15 +1149,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.verify.sectionTitle', 'Telefon doğrulama')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showVerifySection
-                ? t('profile.section.hide', 'Gizle')
-                : t('profile.section.show', 'Göster')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showVerifySection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showVerifySection && (
@@ -1205,9 +1196,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
           <Text style={styles.inviteBtnText}>
             {t('profile.invite.button', 'Arkadaşlarımı Davet Et')}
           </Text>
-          <Text style={styles.inviteBtnChevron}>
-            {showInviteCard ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showInviteCard && (
@@ -1259,15 +1248,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.accounts.sectionTitle', 'Hesap bağlama')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showAccountsSection
-                ? t('profile.section.hide', 'Gizle')
-                : t('profile.section.show', 'Göster')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showAccountsSection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showAccountsSection && (
@@ -1421,15 +1404,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.feedStats.sectionTitle', 'Akış istatistikleri')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showFeedStatsSection
-                ? t('profile.section.hide', 'Gizle')
-                : t('profile.section.show', 'Göster')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showFeedStatsSection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showFeedStatsSection && (
@@ -1479,15 +1456,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ goToInstagramLogs }) => {
             <Text style={styles.sectionToggleTitle}>
               {t('profile.activities.sectionTitle', 'Son aktiviteler')}
             </Text>
-            <Text style={styles.sectionToggleSubtitle}>
-              {showActivitiesSection
-                ? t('profile.section.hide', 'Gizle')
-                : t('profile.section.show', 'Göster')}
-            </Text>
+
           </View>
-          <Text style={styles.sectionToggleChevron}>
-            {showActivitiesSection ? '▲' : '▼'}
-          </Text>
+          <AppIcon name="chevron" color="#949AA6" size={17} />
         </TouchableOpacity>
 
         {showActivitiesSection && (
@@ -1608,7 +1579,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 16,
   },
-  title: { fontSize: 28, fontWeight: '800', color: '#111' },
+  title: { fontSize: 22, fontWeight: '700', color: '#111' },
 
   headerRow: {
     flexDirection: 'row',
@@ -1632,17 +1603,7 @@ const styles = StyleSheet.create({
   handleValue: { fontSize: 13, color: '#555', marginTop: 2 },
   emailValue: { fontSize: 13, color: '#555', marginTop: 2 },
 
-  sectionToggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#ffffff',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 10,
+  sectionToggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 54, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDDFE5', paddingHorizontal: 4, paddingVertical: 14,
   },
   sectionToggleTitle: { fontSize: 14, fontWeight: '700', color: '#111' },
   sectionToggleSubtitle: { fontSize: 11, color: '#777', marginTop: 2 },
@@ -1899,19 +1860,9 @@ const styles = StyleSheet.create({
   },
   flashBannerText: { fontSize: 12, fontWeight: '600', color: '#2e7d32' },
 
-  inviteBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: VIRAL_RED,
-    backgroundColor: VIRAL_RED,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 10,
+  inviteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 54, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDDFE5', paddingHorizontal: 4, paddingVertical: 14,
   },
-  inviteBtnText: { fontSize: 14, fontWeight: '700', color: '#ffffff' },
+  inviteBtnText: { fontSize: 14, fontWeight: '600', color: '#111' },
   inviteBtnChevron: { fontSize: 16, color: '#ffffff' },
 
   inviteCard: {

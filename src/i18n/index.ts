@@ -14,6 +14,7 @@ import pt from './locales/pt.json';
 import ar from './locales/ar.json';
 import hi from './locales/hi.json';
 import zh from './locales/zh.json';
+import ru from './locales/ru.json';
 
 export const LANGUAGE_STORAGE_KEY = 'app_language';
 
@@ -23,6 +24,7 @@ export const LEGACY_ONB_LANG_KEY = 'viral_language';
 export const availableLanguages = [
   { code: 'tr', label: 'Türkçe' },
   { code: 'en', label: 'English' },
+  { code: 'ru', label: 'Русский' },
   { code: 'de', label: 'Deutsch' },
   { code: 'fr', label: 'Français' },
   { code: 'es', label: 'Español' },
@@ -42,6 +44,7 @@ const resources = {
   ar: { translation: ar },
   hi: { translation: hi },
   zh: { translation: zh },
+  ru: { translation: ru },
 } as const;
 
 type LangCode = keyof typeof resources;
@@ -85,6 +88,7 @@ const fallbackMap: Record<string, string[]> = {
   ar: ['ar', 'en'],
   hi: ['hi', 'en'],
   zh: ['zh', 'en'],
+  ru: ['ru', 'en'],
 };
 
 const initialLng = getDeviceLanguage();
@@ -100,7 +104,7 @@ i18n
     fallbackLng: fallbackMap,
 
     // RN’de JSON format uyumu
-    compatibilityJSON: 'v3',
+    compatibilityJSON: 'v4',
     interpolation: { escapeValue: false },
 
     // ✅ null/boş dönerse UI kaybolmasın
@@ -225,5 +229,6 @@ try {
 } catch {
   // ignore
 }
+
 
 export default i18n;

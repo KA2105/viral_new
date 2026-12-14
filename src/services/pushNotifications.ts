@@ -1,3 +1,4 @@
+import { PREVIEW_MODE } from '../config/preview';
 import { DeviceEventEmitter, PermissionsAndroid, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import messaging, { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
@@ -76,6 +77,7 @@ async function sendTokenToServer(params: RegisterPushDeviceParams, token: string
 export async function registerPushDevice(
   params: RegisterPushDeviceParams,
 ): Promise<() => void> {
+  if (PREVIEW_MODE) return () => {};
   const allowed = await requestPushPermission();
   if (!allowed) {
     console.log('[PUSH] notification permission not granted');
@@ -97,6 +99,7 @@ export async function registerPushDevice(
 }
 
 export function installPushOpenHandlers(): () => void {
+  if (PREVIEW_MODE) return () => {};
   const openedUnsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
     const payload = normalizePushOpen(remoteMessage);
     if (!payload) return;
@@ -139,7 +142,9 @@ export async function consumePendingPushOpen(): Promise<PushOpenPayload | null> 
   }
 }
 
-messaging().setBackgroundMessageHandler(async remoteMessage => {
-  const payload = normalizePushOpen(remoteMessage);
-  if (payload) await storePendingPushOpen(payload);
-});
+if (!PREVIEW_MODE) {
+  messaging().setBackgroundMessageHandler(async remoteMessage => {
+    const payload = normalizePushOpen(remoteMessage);
+    if (payload) await storePendingPushOpen(payload);
+  });
+}

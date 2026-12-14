@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -56,16 +57,17 @@ const AgeGateScreen: React.FC<Props> = ({
   onPassed,
   onRejected,
 }) => {
+  const { t } = useTranslation();
   const [birth, setBirth] = useState('');
 
   // ✅ CRASH FIX
-  const hint = useMemo(() => 'Doğum tarihin (YYYY-AA-GG)', []);
+  const hint = useMemo(() => t('age.hint'), [t]);
 
   const handleContinue = () => {
     const iso = birth.trim();
 
     if (!isValidISODate(iso)) {
-      Alert.alert('Uyarı', 'Lütfen doğum tarihini YYYY-AA-GG formatında gir.');
+      Alert.alert(t('common.warning'), t('age.invalid'));
       return;
     }
 
@@ -85,9 +87,9 @@ const AgeGateScreen: React.FC<Props> = ({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.card}>
-        <Text style={styles.title}>16+ Doğrulama</Text>
+        <Text style={styles.title}>{t('age.title', { minAge })}</Text>
         <Text style={styles.subtitle}>
-          Devam etmek için doğum tarihini girmen gerekiyor.
+          {t('age.subtitle')}
         </Text>
 
         <TextInput
@@ -103,11 +105,11 @@ const AgeGateScreen: React.FC<Props> = ({
         />
 
         <TouchableOpacity style={styles.primaryBtn} onPress={handleContinue}>
-          <Text style={styles.primaryBtnText}>Devam Et</Text>
+          <Text style={styles.primaryBtnText}>{t('common.continue')}</Text>
         </TouchableOpacity>
 
         <Text style={styles.small}>
-          Girilen bilgi sadece yaş kontrolü için kullanılır.
+          {t('age.privacy')}
         </Text>
       </View>
     </KeyboardAvoidingView>

@@ -302,7 +302,7 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
 
   // ✅ Açılışta backend’den hydrate (store)
   useEffect(() => {
-    hydrateAll({ userId: userId ?? undefined });
+    hydrateAll({ userId: userId ?? null });
   }, [userId, hydrateAll]);
 
   // ✅ Store hydrate başarısızsa fallback olarak doğrudan API'ye vur
@@ -370,7 +370,7 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
   useEffect(() => {
     if (!userId) return;
     const id = setInterval(() => {
-      hydrateAll({ userId: userId ?? undefined });
+      hydrateAll({ userId: userId ?? null });
     }, 15000);
     return () => clearInterval(id);
   }, [userId, hydrateAll]);
@@ -381,7 +381,7 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
 
     const q = search.trim();
     const tmr = setTimeout(() => {
-      searchUsers({ userId: userId ?? undefined, q });
+      searchUsers({ userId: userId ?? null, q });
     }, 250);
 
     return () => clearTimeout(tmr);
@@ -975,12 +975,7 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
 
         <View style={styles.headerTextBlock}>
           <Text style={styles.headerTitle}>{t('focusNetwork.title', 'Focus Ağı')}</Text>
-          <Text style={styles.headerSubtitle}>
-            {t(
-              'focusNetwork.subtitle',
-              'Burada sadece seçtiğin kişilerin gönderilerini görürsün.',
-            )}
-          </Text>
+
         </View>
       </View>
 
@@ -1033,47 +1028,8 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
           placeholderTextColor="#999"
           style={styles.searchInput}
         />
-        <Pressable
-          style={({ pressed }) => [styles.addPersonBtn, pressed && styles.addPersonBtnPressed]}
-          onPress={() => {
-            if (activeTab !== 'discover') {
-              setActiveTab('discover');
-              return;
-            }
-            if (scrollRef.current) {
-              scrollRef.current.scrollTo({ y: suggestionsOffset, animated: true });
-            }
-          }}
-        >
-          <Text style={styles.addPersonBtnText}>
-            {activeTab === 'discover'
-              ? t('focusNetwork.actions.addPerson', 'Kişi ekle')
-              : t('focusNetwork.tabs.discover', 'Keşfet')}
-          </Text>
-        </Pressable>
+
       </View>
-
-      {newIncomingCount > 0 && activeTab !== 'requests' && (
-        <Pressable style={({ pressed }) => [styles.incomingBanner, pressed && styles.incomingBannerPressed]} onPress={() => setActiveTab('requests')}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.incomingBannerTitle}>
-              {t('focusNetwork.banner.newRequestTitle', 'Yeni bağlantı isteği')}
-            </Text>
-            <Text style={styles.incomingBannerSub}>
-              {t('focusNetwork.banner.newRequestBody', '{{count}} yeni istek var. Görmek için dokun.', {
-                count: newIncomingCount,
-                defaultValue: '{{count}} yeni istek var. Görmek için dokun.',
-              })}
-            </Text>
-          </View>
-
-          <View style={styles.incomingBannerPill}>
-            <Text style={styles.incomingBannerPillText}>
-              {t('focusNetwork.tabs.requests', 'İstekler')}
-            </Text>
-          </View>
-        </Pressable>
-      )}
 
       <ScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {activeTab === 'network' && (
@@ -1275,14 +1231,14 @@ const styles = StyleSheet.create({
   headerSubtitle: { fontSize: 13, color: '#666', marginTop: 2 },
 
   tabsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 8, paddingBottom: 6 },
-  tabPill: { flex: 1, borderRadius: 999, paddingVertical: 8, backgroundColor: '#eeeeee', alignItems: 'center', justifyContent: 'center' },
-  tabPillActive: { backgroundColor: '#E50914' },
+  tabPill: { flex: 1, minHeight: 44, paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: '#DDDFE5', alignItems: 'center', justifyContent: 'center' },
+  tabPillActive: { borderBottomColor: '#E50914' },
   tabPillPressed: { opacity: 0.9 },
   tabText: { fontSize: 12, fontWeight: '800', color: '#333' },
-  tabTextActive: { color: '#fff' },
+  tabTextActive: { color: '#E50914' },
 
   searchRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 6, gap: 8 },
-  searchInput: { flex: 1, borderRadius: 999, borderWidth: 1, borderColor: '#ddd', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff', fontSize: 13 },
+  searchInput: { flex: 1, borderRadius: 8, borderWidth: 1, borderColor: '#ddd', paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff', fontSize: 13 },
   addPersonBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#E50914' },
   addPersonBtnPressed: { backgroundColor: '#c10710' },
   addPersonBtnText: { color: '#fff', fontSize: 12, fontWeight: '700' },

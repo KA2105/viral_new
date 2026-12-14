@@ -636,7 +636,7 @@ const TasksScreen: React.FC<Props> = ({ go }) => {
                     onPress={() => setSelectedPriority(p)}
                     style={({ pressed }) => [
                       styles.chip,
-                      selected && styles.priorityChipSelected(p),
+                      selected && priorityChipSelected(p),
                       pressed && styles.chipPressed,
                     ]}
                   >
@@ -1258,7 +1258,7 @@ const TasksScreen: React.FC<Props> = ({ go }) => {
                     onPress={() => setEditingPriority(p)}
                     style={({ pressed }) => [
                       styles.chip,
-                      selected && styles.priorityChipSelected(p),
+                      selected && priorityChipSelected(p),
                       pressed && styles.chipPressed,
                     ]}
                   >
@@ -1365,6 +1365,13 @@ const TasksScreen: React.FC<Props> = ({ go }) => {
 
 export default TasksScreen;
 
+const priorityChipSelected = (p: TaskPriority) => ({
+    borderColor:
+      p === 'Yüksek' ? '#c62828' : p === 'Düşük' ? '#2e7d32' : '#111',
+    backgroundColor:
+      p === 'Yüksek' ? '#ffcdd2' : p === 'Düşük' ? '#c8e6c9' : '#111',
+  } );
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f7f7f7' },
   scroll: { flex: 1 },
@@ -1372,12 +1379,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 24,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    marginTop: 12,
-    marginBottom: 4,
-    color: '#111',
+  title: { fontSize: 22, fontWeight: '700', marginTop: 12, marginBottom: 4, color: '#111',
   },
   statsText: {
     fontSize: 13,
@@ -1446,25 +1448,9 @@ const styles = StyleSheet.create({
   },
 
   // 🔥 Seviye / seri kartı
-  levelCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ffd4dd',
-    marginBottom: 10,
+  levelCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDDFE5', marginBottom: 10,
   },
-  levelLeft: {
-    width: 72,
-    height: 72,
-    borderRadius: 999,
-    backgroundColor: VIRAL_RED,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
+  levelLeft: { width: 52, height: 52, borderRadius: 10, backgroundColor: '#181B24', alignItems: 'center', justifyContent: 'center', marginRight: 14,
   },
   levelLabel: {
     fontSize: 11,
@@ -1496,29 +1482,17 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 6,
   },
-  modeBtn: {
-    flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+  modeBtn: { flex: 1, minHeight: 44, borderBottomWidth: 2, borderBottomColor: '#DDDFE5', paddingVertical: 10, alignItems: 'center', justifyContent: 'center',
   },
   // Görev İste (turkuaz tonları)
-  modeBtnGiven: {
-    borderColor: '#26a69a',
-    backgroundColor: '#e0f2f1',
+  modeBtnGiven: { backgroundColor: 'transparent',
   },
-  modeBtnGivenActive: {
-    backgroundColor: '#26a69a',
+  modeBtnGivenActive: { borderBottomColor: VIRAL_RED,
   },
   // Görev Ekle (pembe/kırmızı tonları)
-  modeBtnSelf: {
-    borderColor: '#ff8a80',
-    backgroundColor: '#ffebee',
+  modeBtnSelf: { backgroundColor: 'transparent',
   },
-  modeBtnSelfActive: {
-    backgroundColor: VIRAL_RED,
+  modeBtnSelfActive: { borderBottomColor: VIRAL_RED,
   },
   modeBtnPressed: {
     opacity: 0.85,
@@ -1527,17 +1501,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  modeBtnTextGiven: {
-    color: '#00695c',
+  modeBtnTextGiven: { color: '#666',
   },
-  modeBtnTextGivenActive: {
-    color: '#fff',
+  modeBtnTextGivenActive: { color: VIRAL_RED,
   },
-  modeBtnTextSelf: {
-    color: '#c62828',
+  modeBtnTextSelf: { color: '#666',
   },
-  modeBtnTextSelfActive: {
-    color: '#fff',
+  modeBtnTextSelfActive: { color: VIRAL_RED,
   },
   modeDescription: {
     fontSize: 12,
@@ -1587,12 +1557,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
   },
-  priorityChipSelected: (p: TaskPriority) => ({
-    borderColor:
-      p === 'Yüksek' ? '#c62828' : p === 'Düşük' ? '#2e7d32' : '#111',
-    backgroundColor:
-      p === 'Yüksek' ? '#ffcdd2' : p === 'Düşük' ? '#c8e6c9' : '#111',
-  }),
+
 
   // 🔥 Zaman / hatırlatıcı stilleri
   scheduleLabel: {
@@ -1894,7 +1859,7 @@ const styles = StyleSheet.create({
   editCancelBtn: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#eee',
   },
   editCancelBtnPressed: {
@@ -1908,7 +1873,7 @@ const styles = StyleSheet.create({
   editSaveBtn: {
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#111',
   },
   editSaveBtnPressed: {
@@ -2042,7 +2007,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: VIRAL_RED,
   },
   requestButtonPressed: {
@@ -2089,7 +2054,7 @@ const styles = StyleSheet.create({
   requestDoBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#e8f5e9',
   },
   requestDoBtnText: {
@@ -2100,7 +2065,7 @@ const styles = StyleSheet.create({
   requestChangeBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#fff3e0',
   },
   requestChangeBtnDisabled: {
@@ -2152,7 +2117,7 @@ const styles = StyleSheet.create({
   completeLaterBtn: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#eee',
   },
   completeLaterBtnPressed: {
@@ -2166,7 +2131,7 @@ const styles = StyleSheet.create({
   completeCardBtn: {
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: VIRAL_RED,
   },
   completeCardBtnPressed: {

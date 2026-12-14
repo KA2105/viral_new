@@ -1,0 +1,1221 @@
+{
+  "common": {
+    "appName": "Viral",
+    "ok": "ОК",
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "continue": "Продолжить",
+    "hide": "Скрыть",
+    "show": "Показать",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "loading": "Загрузка…",
+    "warning": "Внимание",
+    "error": "Ошибка",
+    "success": "Готово",
+    "retry": "Повторить",
+    "share": "Поделиться",
+    "required": "Заполните обязательные поля."
+  },
+  "onboarding": {
+    "language": {
+      "title": "Выберите язык",
+      "subtitle": "Выберите язык, чтобы продолжить",
+      "hint": "Язык можно изменить в профиле.",
+      "error": "Не удалось сменить язык. Попробуйте снова."
+    },
+    "buttons": {
+      "skip": "Пропустить",
+      "next": "Далее",
+      "start": "Начать"
+    },
+    "slides": {
+      "1": {
+        "title": "Двигайтесь вперёд с заданиями",
+        "body": "Создайте или получите задание. Выполните его и поделитесь результатом."
+      },
+      "2": {
+        "title": "Делитесь фото и видео",
+        "body": "Делитесь моментами через +. Бесплатно: 5 фото и 30 секунд. Pro: 20 фото и 5 минут."
+      },
+      "3": {
+        "title": "Общайтесь и делитесь",
+        "body": "Подключите внешние аккаунты и завершайте отправку в выбранном приложении."
+      },
+      "4": {
+        "title": "Начните что-то Viral",
+        "body": "Находите цепочки и участвуйте бесплатно. С Pro создавайте цепочки и ставьте цель по участникам."
+      },
+      "5": {
+        "title": "Ваша лента — ваш выбор",
+        "body": "Хронологическая лента без алгоритма. Сами выбирайте людей в Focus."
+      }
+    }
+  },
+  "profile": {
+    "title": "Профиль",
+    "languageButton": "Язык",
+    "languageHint": "Выберите язык приложения",
+    "defaultUser": "Пользователь",
+    "fullNameLabel": "Имя и фамилия",
+    "fullNamePlaceholder": "Имя и фамилия",
+    "handleLabel": "Имя пользователя",
+    "handlePlaceholder": "@пользователь",
+    "bioLabel": "О себе",
+    "bioPlaceholder": "Расскажите немного о себе…",
+    "websiteLabel": "Ссылка (необязательно)",
+    "websitePlaceholder": "https://",
+    "emailLabel": "Электронная почта",
+    "emailPlaceholder": "example@mail.com",
+    "phoneLabel": "Телефон",
+    "phonePlaceholder": "Номер телефона",
+    "phoneHint": "Не добавляйте начальный 0. Код страны указан слева.",
+    "passwordLabel": "Пароль",
+    "passwordPlaceholder": "Ваш пароль",
+    "passwordConfirmLabel": "Повторите пароль",
+    "passwordConfirmPlaceholder": "Введите пароль ещё раз",
+    "passwordHint": "Не менее 8 символов: строчные и прописные буквы, цифры и специальные символы.",
+    "logout": "Выйти",
+    "loadingProfile": "Загрузка профиля…",
+    "alert": {
+      "warning": "Внимание",
+      "error": "Ошибка",
+      "success": "Готово",
+      "passwordRequired": "Введите пароль и его подтверждение.",
+      "passwordMismatch": "Пароли должны совпадать.",
+      "saveFailed": "Не удалось обновить профиль.",
+      "saveSuccess": "Данные профиля обновлены.",
+      "savedLocalButBackendFailed": "Профиль сохранён на устройстве, но не отправлен на сервер.",
+      "passwordChangeFailed": "Не удалось изменить пароль.",
+      "passwordChangeSuccess": "Пароль изменён.",
+      "invalidHandle": "Имя пользователя: 3–24 буквы, цифры, подчёркивания или точки.",
+      "codeSendFailed": "Не удалось отправить код. Попробуйте снова."
+    },
+    "verify": {
+      "sectionTitle": "Подтверждение телефона",
+      "statusVerified": "Телефон подтверждён",
+      "statusNotVerified": "Телефон не подтверждён",
+      "codeSentTitle": "Код отправлен",
+      "codeSentDev": "Тестовый код: {{code}}",
+      "codeSentText": "Код подтверждения отправлен на телефон (тестовый режим).",
+      "enterCode": "Введите код подтверждения.",
+      "verifyFailed": "Не удалось подтвердить код.",
+      "verifySuccess": "Номер телефона подтверждён.",
+      "sendCodeButton": "Отправить код (тест)",
+      "codePlaceholder": "Код подтверждения",
+      "confirmButton": "Подтвердить"
+    },
+    "personalSection": {
+      "title": "Личные данные",
+      "hide": "Скрыть",
+      "showEdit": "Просмотр / изменение"
+    },
+    "avatar": {
+      "label": "Фото профиля",
+      "readError": "Не удалось прочитать изображение.",
+      "pickError": "Не удалось выбрать фото. Попробуйте снова.",
+      "change": "Изменить фото",
+      "choose": "Выбрать фото"
+    },
+    "onboarding": {
+      "restartTitle": "Повторить знакомство",
+      "restartMessage": "Начать знакомство с приложением заново?",
+      "restartConfirm": "Да, начать",
+      "readyTitle": "Готово",
+      "readyMessage": "Сейчас откроется знакомство с приложением. После него вы вернётесь в Viral.",
+      "restartButton": "Повторить знакомство"
+    },
+    "invite": {
+      "button": "Пригласить друзей",
+      "title": "Найдите меня в Viral",
+      "usernameLabel": "Имя пользователя",
+      "profileLinkLabel": "Ссылка на профиль",
+      "appLinkLabel": "Ссылка на Viral",
+      "platformQuestion": "Где вы хотите поделиться?",
+      "defaultUsername": "Пользователь Viral",
+      "shareLine1": "Найдите меня в Viral!",
+      "shareUsername": "Имя пользователя: {{username}}",
+      "shareProfile": "Профиль: {{link}}",
+      "shareApp": "Приложение: {{link}}",
+      "shareVia": "(Отправлено через {{platform}})"
+    },
+    "accounts": {
+      "sectionTitle": "Подключённые аккаунты",
+      "toggleButton": "Подключить / отключить аккаунт",
+      "summary": "Подключено аккаунтов: {{count}}",
+      "connected": "Подключён",
+      "connect": "Подключить",
+      "account": "Аккаунт",
+      "connectedFlash": "Аккаунт {{label}} подключён к Viral.",
+      "disconnectedFlash": "Аккаунт {{label}} отключён от Viral.",
+      "manage": "управление аккаунтом",
+      "bind": "подключение аккаунта",
+      "hintConnected": "Вы можете отключить аккаунт или изменить ссылку.",
+      "hintDisconnected": "Введите ссылку на профиль или страницу.",
+      "linkPlaceholder": "https://…",
+      "removeButton": "Отключить аккаунт",
+      "enterLink": "Введите ссылку на аккаунт."
+    },
+    "feedStats": {
+      "sectionTitle": "Статистика ленты",
+      "totalCards": "Всего публикаций",
+      "visibleCards": "Видимые публикации",
+      "totalLikes": "Всего отметок «Нравится»",
+      "videoCards": "Публикации с видео"
+    },
+    "activities": {
+      "sectionTitle": "Недавняя активность",
+      "empty": "У вас пока нет публикаций. Здесь появятся ваши задания и видео.",
+      "badgeTaskCard": "Задание",
+      "badgeVideo": "Видео",
+      "noSharePlanned": "Публикация не запланирована"
+    },
+    "taskStats": {
+      "sectionTitle": "Статистика заданий",
+      "totalTasks": "Всего заданий",
+      "completed": "Выполнено"
+    },
+    "account": {
+      "sectionTitle": "Аккаунт",
+      "instagramLogs": "Журнал отправки в Instagram"
+    },
+    "section": {
+      "hide": "Скрыть",
+      "show": "Показать"
+    },
+    "delete": {
+      "title": "Удалить аккаунт",
+      "confirmBody": "Это действие нельзя отменить. Продолжить?",
+      "finalTitle": "Последнее подтверждение",
+      "finalBody": "Ваш аккаунт будет удалён навсегда.",
+      "action": "Удалить аккаунт",
+      "failed": "Не удалось удалить аккаунт.",
+      "success": "Аккаунт удалён.",
+      "unexpected": "Произошла ошибка."
+    },
+    "notLoggedIn": "Вы не вошли в аккаунт.",
+    "passwordSection": {
+      "title": "Изменить пароль",
+      "newPassword": "Новый пароль",
+      "newPasswordPlaceholder": "Новый пароль",
+      "confirmPassword": "Повторите новый пароль",
+      "confirmPasswordPlaceholder": "Введите новый пароль ещё раз",
+      "updateButton": "Обновить пароль"
+    }
+  },
+  "upload": {
+    "screenTitleTask": "Поделиться заданием",
+    "screenTitleFree": "Создать публикацию",
+    "mode": {
+      "task": "Задание",
+      "free": "Публикация",
+      "taskDescription": "Выберите выполненное задание и поделитесь им.",
+      "freeDescription": "Вы создаёте публикацию без задания.",
+      "toggleHideTasks": "Скрыть",
+      "toggleShowTasks": "Показать список",
+      "noCompletedTasksInline": "Выполненных заданий пока нет. Выполните задание в разделе «Задания».",
+      "noCompletedTasksTitle": "Нет заданий",
+      "noCompletedTasksBody": "Сначала выполните задание, чтобы поделиться им."
+    },
+    "fields": {
+      "cardTitleLabel": "Заголовок",
+      "cardTitlePlaceholder": "Заголовок (необязательно)",
+      "cardDescriptionLabel": "Описание",
+      "cardDescriptionPlaceholder": "Описание задания или текст публикации (необязательно)"
+    },
+    "video": {
+      "label": "Видео (необязательно)",
+      "hint": "Бесплатно — до 30 секунд, Pro — до 5 минут.",
+      "pick": "Выбрать видео",
+      "change": "Заменить видео",
+      "notSelected": "Видео не выбрано",
+      "selectedFallback": "Видео выбрано",
+      "tooLongTitle": "Слишком длинное видео",
+      "tooLongBody": "Видео превышает допустимую длительность. Сократите его и повторите попытку.",
+      "overFreeLimitTitle": "Видео длиннее 30 секунд",
+      "overFreeLimitBody": "Бесплатно доступны видео до 30 секунд. С Pro — до 5 минут.",
+      "overFreeLimitCancel": "Отмена",
+      "overFreeLimitPro": "Подробнее о Pro",
+      "proInfoTitle": "Viral Pro",
+      "proInfoBody": "Pro позволяет загружать видео до 5 минут и до 20 фотографий.",
+      "pickErrorTitle": "Не удалось выбрать видео",
+      "pickErrorBody": "Ошибка при выборе видео. Попробуйте снова.",
+      "dynamicLimitBody": "Для этого аккаунта доступны видео до {{limit}}.",
+      "uploadFailedTitle": "Не удалось загрузить видео",
+      "uploadFailedBody": "Проверьте соединение и повторите попытку. Видео сохранено."
+    },
+    "share": {
+      "plannedLabel": "План публикации",
+      "freePostTip": "Делитесь видео, моментами и мыслями без задания. Они появятся в ленте отдельными публикациями.",
+      "platformNotConnectedTitle": "Аккаунт {{platform}} не подключён",
+      "platformNotConnectedBody": "Подключите аккаунт {{platform}} к Viral.",
+      "platformNotConnectedCancel": "Не подключать",
+      "platformNotConnectedConnect": "Подключить {{platform}} к Viral",
+      "goProfileTitle": "Перейти в профиль",
+      "goProfileBody": "Откройте «Подключённые аккаунты» в профиле и подключите {{platform}}."
+    },
+    "preview": {
+      "label": "Предпросмотр",
+      "taskPrefix": "Выполненное задание: ",
+      "freePrefix": "Публикация готова: ",
+      "freeBadge": "Публикация",
+      "taskBadge": "Задание",
+      "contentLabelTask": "Содержание",
+      "contentLabelFree": "Текст публикации",
+      "plannedLabel": "План публикации:",
+      "videoLabel": "Видео: {{label}}",
+      "videoFallback": "выбранное видео",
+      "noTaskSelected": "Задание не выбрано",
+      "imagesLabel": "Добавлено фото: {{count}}"
+    },
+    "submit": {
+      "creating": "Публикация…",
+      "task": "Поделиться заданием",
+      "free": "Опубликовать"
+    },
+    "alerts": {
+      "missingContentTitle": "Внимание",
+      "missingContentBody": "Выберите задание или добавьте текст, фото или видео.",
+      "successTitle": "Готово",
+      "successTaskBody": "Задание опубликовано в ленте.",
+      "successFreeBody": "Публикация добавлена в ленту."
+    },
+    "images": {
+      "pickErrorTitle": "Не удалось выбрать фото",
+      "pickErrorBody": "Попробуйте выбрать фотографии ещё раз.",
+      "label": "Фотографии",
+      "hint": "Можно выбрать до {{count}} фотографий.",
+      "pick": "Выбрать фото",
+      "change": "Заменить фотографии",
+      "notSelected": "Фото не выбрано",
+      "selectedCount": "Выбрано фото: {{count}}",
+      "clearAll": "Убрать все",
+      "uploadFailedTitle": "Не удалось загрузить фото",
+      "uploadFailedBody": "Проверьте соединение и повторите попытку. Фото сохранены.",
+      "selectedCount_one": "Выбрано фото: {{count}}",
+      "selectedCount_other": "Выбрано фото: {{count}}"
+    },
+    "praise": {
+      "missingFriendTitle": "Выберите друга",
+      "missingFriendBody": "Введите имя друга или его имя пользователя.",
+      "missingMessageTitle": "Добавьте сообщение",
+      "missingMessageBody": "Напишите короткую похвалу.",
+      "successBody": "Похвала добавлена в ленту.",
+      "screenTitle": "Поделиться похвалой",
+      "description": "Напишите короткое сообщение в поддержку друга.",
+      "friendFallback": "вашего друга",
+      "friendLabel": "Друг",
+      "friendPlaceholder": "Имя друга или имя пользователя",
+      "categoryLabel": "Категория",
+      "messageLabel": "Короткое сообщение",
+      "messagePlaceholder": "Например: сегодня ты поднял всем настроение.",
+      "submit": "Опубликовать похвалу",
+      "badge": "Похвала",
+      "previewEmptyMessage": "Здесь появится ваше сообщение.",
+      "previewFriendHint": "Выбранный друг получит уведомление.",
+      "categories": {
+        "kindness": "Доброта",
+        "success": "Успех",
+        "support": "Поддержка",
+        "energy": "Энергия",
+        "creativity": "Творчество",
+        "leadership": "Лидерство"
+      },
+      "successTitle": "Готово",
+      "previewMessageLabel": "Короткое сообщение",
+      "categoryFallback": "Похвала",
+      "tab": "Похвала",
+      "feedTitle": "Похвала для {{friend}}",
+      "previewTitle": "Похвала для {{friend}}"
+    }
+  },
+  "tasks": {
+    "screenTitle": "Задания",
+    "statsLine": "Активные: {{active}} · Выполнено: {{completed}}",
+    "todayCard": {
+      "label": "Задание дня",
+      "doneButton": "Выполнено"
+    },
+    "levelCard": {
+      "label": "Уровень",
+      "streak": "Серия: {{count}} дн.",
+      "completedToday": "Сегодня выполнено: {{count}}",
+      "longestStreak": "Лучшая серия: {{count}} дн."
+    },
+    "modes": {
+      "givenTitle": "Получить задание",
+      "selfTitle": "Добавить задание",
+      "givenDescription": "Viral выберет для вас случайное задание.",
+      "selfDescription": "Здесь вы можете добавить собственное задание."
+    },
+    "self": {
+      "inputPlaceholder": "Например, 20 минут сосредоточенной работы",
+      "scheduleQuestion": "Когда вы выполните задание?",
+      "repeatQuestion": "Повторять это задание?",
+      "reminderLabel": "Напоминание",
+      "reminderOn": "Вкл.",
+      "reminderOff": "Выкл.",
+      "addButton": "Добавить",
+      "backToFeedButton": "← Лента"
+    },
+    "scheduleOptions": {
+      "today": "Сегодня",
+      "tomorrow": "Завтра",
+      "thisWeek": "На этой неделе"
+    },
+    "repeatOptions": {
+      "none": "Один раз",
+      "daily": "Ежедневно",
+      "weekly": "Еженедельно"
+    },
+    "categories": {
+      "general": "Общее",
+      "school": "Учёба",
+      "work": "Работа",
+      "health": "Здоровье",
+      "family": "Семья",
+      "social": "Общение"
+    },
+    "priorities": {
+      "low": "Низкий",
+      "medium": "Средний",
+      "high": "Высокий"
+    },
+    "templates": {
+      "focus-25min": {
+        "title": "Сосредоточьтесь на 25 минут",
+        "description": "Отключите звук телефона и 25 минут занимайтесь одним делом."
+      },
+      "focus-deep-clean": {
+        "title": "Наведите порядок на столе",
+        "description": "Уберите лишнее и за 10 минут освободите рабочее место."
+      },
+      "focus-inbox-zero": {
+        "title": "Разберите почту",
+        "description": "Удалите или архивируйте хотя бы 5 ненужных писем."
+      },
+      "focus-no-scroll-20min": {
+        "title": "20 минут без ленты",
+        "description": "Проведите 20 минут, не просматривая социальные сети."
+      },
+      "health-steps-6000": {
+        "title": "Пройдите 6000 шагов",
+        "description": "Запланируйте короткие прогулки и пройдите не менее 6000 шагов."
+      },
+      "health-water-6": {
+        "title": "Выпейте 6 стаканов воды",
+        "description": "Распределите воду на весь день и отмечайте выпитое."
+      },
+      "health-stretch-10": {
+        "title": "10 минут растяжки",
+        "description": "Сделайте простые упражнения для шеи, плеч и поясницы."
+      },
+      "health-walk-sunset": {
+        "title": "Короткая вечерняя прогулка",
+        "description": "Прогуляйтесь на свежем воздухе 15 минут на закате."
+      },
+      "work-priority-task": {
+        "title": "Выполните самое важное дело",
+        "description": "Выберите главное дело дня, разбейте его на шаги и завершите."
+      },
+      "work-no-meeting-30": {
+        "title": "30 минут без встреч",
+        "description": "Выделите в календаре полчаса для работы без встреч."
+      },
+      "work-feedback-ask": {
+        "title": "Попросите обратную связь",
+        "description": "Попросите коллегу кратко оценить вашу работу."
+      },
+      "work-small-win-share": {
+        "title": "Отметьте маленькую победу",
+        "description": "Одним предложением запишите, какой результат порадовал вас сегодня."
+      },
+      "school-25min-study": {
+        "title": "25 минут учёбы",
+        "description": "Занимайтесь одним предметом 25 минут, не отвлекаясь на телефон."
+      },
+      "school-question-solve": {
+        "title": "Решите 10 задач",
+        "description": "Решите не менее 10 новых задач по выбранной теме."
+      },
+      "school-notes-clean": {
+        "title": "Приведите конспекты в порядок",
+        "description": "Упорядочьте одну тему в тетради или цифровых заметках."
+      },
+      "school-share-tip": {
+        "title": "Поделитесь советом по учёбе",
+        "description": "Расскажите другу о полезном способе учиться."
+      },
+      "family-call-parent": {
+        "title": "Поговорите с семьёй",
+        "description": "Уделите близкому человеку хотя бы 5 минут искреннего общения."
+      },
+      "family-eat-together": {
+        "title": "Поешьте вместе",
+        "description": "Поешьте с семьёй за одним столом без телефонов."
+      },
+      "family-thank-message": {
+        "title": "Поблагодарите близкого",
+        "description": "Напишите родному человеку, как вы рады, что он рядом."
+      },
+      "social-message-friend": {
+        "title": "Напишите другу",
+        "description": "Спросите, как дела, у человека, с которым давно не общались."
+      },
+      "social-comment-support": {
+        "title": "Оставьте тёплый комментарий",
+        "description": "Поддержите друга искренним комментарием к его публикации."
+      },
+      "social-share-win": {
+        "title": "Поделитесь маленькой победой",
+        "description": "Подготовьте публикацию о моменте, который порадовал вас сегодня."
+      },
+      "social-new-connection": {
+        "title": "Познакомьтесь ближе",
+        "description": "Поздоровайтесь с человеком, за которым давно следите, но которому ещё не писали."
+      },
+      "social-phone-free-coffee": {
+        "title": "Кофе без телефона",
+        "description": "Проведите 15 минут за чашкой кофе или чая без телефона."
+      },
+      "viral-gratitude-3": {
+        "title": "Три повода для благодарности",
+        "description": "Запишите три вещи, за которые вы благодарны сегодня. При желании поделитесь ими."
+      },
+      "viral-before-after": {
+        "title": "Придумайте фото «до и после»",
+        "description": "Найдите что-то, что можно показать до и после: стол, экран или маршрут прогулки."
+      },
+      "viral-plan-card": {
+        "title": "Подготовьте видео для Viral",
+        "description": "Придумайте короткое видео, которым хотите поделиться, и запишите заголовок."
+      }
+    },
+    "meta": {
+      "createdAt": "Создано",
+      "completedAt": "Выполнено",
+      "originGiven": "Полученное задание",
+      "originSelf": "Собственное задание",
+      "priorityPrefix": "Приоритет: {{priority}}",
+      "timePrefix": "Когда: {{when}}",
+      "repeatPrefix": "Повтор: {{repeat}}"
+    },
+    "request": {
+      "areaTitle": "Получите неожиданное задание дня",
+      "areaSubtitle": "Нажмите кнопку, и Viral выберет задание.",
+      "buttonIdle": "Получить задание дня",
+      "buttonHasTask": "Задание дня готово",
+      "cardTitlePrefix": "Задание дня: ",
+      "doButton": "Готово",
+      "changeButton": "Заменить",
+      "changeUsedLabel": "Сегодня замена уже использована"
+    },
+    "requestAlerts": {
+      "noMoreChangesTitle": "Лимит на сегодня исчерпан",
+      "noMoreChangesBody": "Задание можно заменить только раз в день. Новое задание будет доступно завтра.",
+      "alreadyChangedBody": "Вы уже заменили задание дня."
+    },
+    "completeRequested": {
+      "alertTitle": "Поздравляем!",
+      "alertBody": "Задание дня выполнено!\n\nУровень: {{level}}\nСегодня выполнено: {{completedToday}}\nСерия: {{streak}} дн.",
+      "ok": "ОК",
+      "createCard": "Поделиться"
+    },
+    "sections": {
+      "activeTitle": "Активные задания",
+      "activeEmpty": "Активных заданий пока нет. Добавьте новое.",
+      "completedTitle": "Выполненные задания",
+      "completedEmpty": "Вы ещё не выполнили ни одного задания.",
+      "completedToggleShow": "Показать",
+      "completedToggleHide": "Скрыть",
+      "completedClear": "Очистить",
+      "completedReactivate": "Вернуть в активные",
+      "completedCreateCard": "Поделиться",
+      "completedShowMore": "Последние 3 задания — показать все",
+      "completedShowLess": "Показаны все — оставить последние 3"
+    },
+    "buttons": {
+      "edit": "Изменить",
+      "delete": "Удалить"
+    },
+    "alerts": {
+      "clearCompletedTitle": "Очистить выполненные задания",
+      "clearCompletedBody": "Выполненные задания будут удалены. Активные останутся.\n\nПродолжить?",
+      "clearCancel": "Отмена",
+      "clearConfirm": "Да, удалить",
+      "deleteTaskTitle": "Удалить задание",
+      "deleteTaskBody": "Удалить только задание или также созданные из него публикации?",
+      "deleteCancel": "Отмена",
+      "deleteOnlyTask": "Только задание",
+      "deleteTaskAndCards": "Задание и публикации"
+    },
+    "edit": {
+      "title": "Изменить задание",
+      "placeholder": "Название задания",
+      "cancel": "Отмена",
+      "save": "Сохранить"
+    },
+    "completeModal": {
+      "title": "Задание выполнено!",
+      "text": "Вы можете поделиться этим заданием в ленте.",
+      "later": "Позже",
+      "createCard": "Поделиться"
+    },
+    "completeCardPrefix": "Задание выполнено: ",
+    "pro": {
+      "title": "Назначить задание другу (Pro)",
+      "body": "Назначение заданий друзьям ещё не доступно.",
+      "button": "Подробнее о Pro",
+      "alertTitle": "Viral Pro",
+      "alertBody": "Назначение заданий друзьям ещё не доступно."
+    }
+  },
+  "sharePanel": {
+    "title": "Поделиться",
+    "shareTitle": "Поделиться",
+    "infoText": "Выберите подключённую платформу. Может открыться её окно отправки.",
+    "shareBody": "Поделитесь через подключённые аккаунты.",
+    "noAccounts": "Аккаунты пока не подключены.\nПодключите их перед отправкой.",
+    "connectButton": "Подключить аккаунты",
+    "cancel": "Отмена",
+    "shareAll": "Во все аккаунты",
+    "shareAllButton": "Во все аккаунты",
+    "connectFallbackTitle": "Подключите аккаунты",
+    "connectFallbackBody": "Добавьте аккаунты в разделе «Подключённые аккаунты» профиля.",
+    "infoTitle": "Внешняя отправка",
+    "infoBody": "Выберите платформу и завершите отправку в её приложении.",
+    "shareAllTitle": "Во все аккаунты",
+    "shareAllBody": "Откройте приложения и завершите отправку.",
+    "instagramQuestion": "Где поделиться в Instagram?",
+    "instagramStory": "История",
+    "instagramFeed": "Публикация",
+    "instagramDirect": "Личное сообщение",
+    "nativeShareNote": "Завершите отправку в выбранном приложении."
+  },
+  "share": {
+    "requireAccounts": {
+      "title": "Подключите аккаунты",
+      "desc": "Для отправки на другие платформы подключите аккаунты.",
+      "desc2": "Откройте раздел «Подключённые аккаунты» в профиле.",
+      "connectButton": "Подключить аккаунты",
+      "cancelButton": "Отмена",
+      "okButton": "ОК"
+    }
+  },
+  "nav": {
+    "feed": "Лента",
+    "upload": "Публикация",
+    "tasks": "Задания",
+    "profile": "Профиль",
+    "logout": "Выйти",
+    "messages": "Сообщения",
+    "notifications": "Уведомления"
+  },
+  "feed": {
+    "guestName": "гость",
+    "headerTitle": "Лента",
+    "headerSub": "Привет, {{name}}!",
+    "headerTagline": "Задания, видео и публикации в одном месте.",
+    "focusNetwork": {
+      "button": "Открыть сеть Focus"
+    },
+    "filters": {
+      "all": "Все",
+      "mine": "Мои",
+      "tasks": "Задания",
+      "video": "Видео",
+      "external": "Внешние"
+    },
+    "refreshBanner": "Лента обновлена.",
+    "empty": {
+      "loading": "Загрузка ленты…",
+      "noPosts": "Публикаций пока нет.",
+      "cta": "Создайте первое задание или видео"
+    },
+    "post": {
+      "genericTitle": "Публикация",
+      "genericName": "Публикация",
+      "showLess": "Свернуть",
+      "readMore": "Читать дальше"
+    },
+    "badges": {
+      "taskCard": "Задание"
+    },
+    "external": {
+      "badge": "Внешняя публикация",
+      "videoTitle": "Видео из другого приложения",
+      "imagesTitle": "Фото из другого приложения",
+      "linkTitle": "Внешняя ссылка",
+      "genericTitle": "Внешняя публикация"
+    },
+    "labels": {
+      "descriptionPrefix": "Описание:"
+    },
+    "share": {
+      "planned": "Запланировано: {{targets}}",
+      "last": "Последняя отправка: {{date}} ({{targets}})",
+      "alsoSharedOn": "Также опубликовано:",
+      "defaultText": "Публикация Viral",
+      "shareText": "Текст для {{platform}}:\n{{text}}",
+      "simulationTitle": "Отправка (тест)",
+      "simulationMessage": "Тест отправки на {{platform}}.",
+      "errorTitle": "Отправка",
+      "errorMessage": "Отправка отменена или произошла ошибка.",
+      "choose": "Выберите способ отправки",
+      "previewTitle": "Предпросмотр отправки",
+      "previewFallback": "Текст публикации",
+      "simulateButton": "Отправить (тест)",
+      "plannedShort": "Запланировано",
+      "noAccountsTitle": "Сначала подключите аккаунты",
+      "noAccountsBody": "Для отправки на другие платформы подключите аккаунты.",
+      "goProfileTitle": "Подключите аккаунты",
+      "goProfileBody": "Добавьте аккаунты в разделе «Подключённые аккаунты» профиля.",
+      "successMessage": "Завершите отправку в {{platform}}.",
+      "successTitle": "Готово"
+    },
+    "video": {
+      "info": "К публикации добавлено видео.",
+      "watch": "Смотреть видео",
+      "sheetTitlePrefix": "Видео:",
+      "missing": "В публикации нет доступного видео.",
+      "closeInline": "Закрыть видео"
+    },
+    "comments": {
+      "offLabel": "Комментарии отключены",
+      "cta": "Написать комментарий",
+      "count": "Комментариев: {{count}}",
+      "title": "Комментарии",
+      "toggleOpen": "Включить комментарии",
+      "toggleClose": "Отключить комментарии",
+      "empty": "Комментариев пока нет. Напишите первым!",
+      "disabledTitle": "Комментарии отключены",
+      "disabledMessage": "Комментарии к этой публикации отключены.",
+      "disabledInfo": "Можно только просматривать существующие комментарии.",
+      "placeholder": "Напишите комментарий…",
+      "replyPlaceholder": "Ответить {{author}}…",
+      "replyingTo": "Вы отвечаете: {{author}}",
+      "send": "Отправить",
+      "actionsTitle": "Действия с комментарием",
+      "deleteQuestion": "Удалить этот комментарий?",
+      "delete": "Удалить комментарий",
+      "reply": "Ответить"
+    },
+    "notifications": {
+      "title": "Уведомления",
+      "markAll": "Прочитать все",
+      "empty": "Уведомлений пока нет.",
+      "commentsToggle": "Вы {{state}} комментарии к публикации «{{title}}».",
+      "stateClosed": "отключили",
+      "stateOpened": "включили",
+      "close": "Закрыть",
+      "addedComment": "Вы прокомментировали публикацию «{{title}}».",
+      "reported": "Вы пожаловались на публикацию «{{title}}».",
+      "blocked": "Вы заблокировали {{author}}.",
+      "generic": "У вас новое уведомление.",
+      "shared": "Отправлено через {{platform}}."
+    },
+    "freeVideo": {
+      "title": "Видео",
+      "message": "Что сделать с видео?",
+      "delete": "Удалить видео"
+    },
+    "postActions": {
+      "title": "Действия с публикацией",
+      "message": "Что вы хотите сделать?",
+      "archive": "Архивировать",
+      "delete": "Удалить публикацию",
+      "noPermission": "Вы не можете удалить чужую публикацию.",
+      "report": "Пожаловаться",
+      "blockUser": "Заблокировать",
+      "openComments": "Включить комментарии",
+      "closeComments": "Отключить комментарии"
+    },
+    "time": {
+      "justNow": "только что",
+      "minutesAgo": "{{count}} мин. назад",
+      "hoursAgo": "{{count}} ч. назад",
+      "yesterday": "вчера",
+      "daysAgo": "{{count}} дн. назад"
+    },
+    "report": {
+      "successTitle": "Жалоба получена",
+      "successMessage": "Публикация отправлена на проверку.",
+      "errorMessage": "Не удалось отправить жалобу. Попробуйте снова."
+    },
+    "block": {
+      "userFallback": "этот пользователь",
+      "confirmTitle": "Заблокировать пользователя",
+      "confirmMessage": "Публикации {{author}} больше не будут видны в вашей ленте.",
+      "confirmButton": "Заблокировать",
+      "successTitle": "Пользователь заблокирован",
+      "successMessage": "Публикации этого пользователя больше не будут видны.",
+      "errorMessage": "Не удалось заблокировать пользователя."
+    },
+    "cinema": {
+      "title": "Поток",
+      "titleWithDate": "Поток · {{date}}",
+      "newest": "Сначала новые",
+      "resume": "Продолжить",
+      "sinceLastSeen": "После последнего просмотра",
+      "selectDate": "Выбрать дату",
+      "viewContent": "Смотреть",
+      "previous": "Предыдущая",
+      "continue": "Продолжить",
+      "pause": "Пауза",
+      "next": "Следующая",
+      "datePickerTitle": "Начать с даты",
+      "dateExample": "Пример: {{date}}",
+      "datePlaceholder": "ГГГГ-ММ-ДД",
+      "start": "Начать",
+      "noSavedPoint": "Нет сохранённого места. Показываем новые публикации.",
+      "invalidDateFormat": "Введите дату в формате ГГГГ-ММ-ДД.",
+      "invalidDate": "Введите корректную дату.",
+      "dateNotFound": "Не удалось загрузить публикации за эту дату.",
+      "emptySinceLastSeen": "С последнего просмотра новых публикаций нет.",
+      "emptyDate": "За эту дату публикаций нет.",
+      "empty": "Нет публикаций.",
+      "loadingOlder": "Загрузка старых публикаций…"
+    },
+    "likes": {
+      "title": "Отметки «Нравится»",
+      "loading": "Загрузка отметок…",
+      "detailNotAvailable": "Количество доступно, список пользователей пока нет.",
+      "empty": "Отметок пока нет.",
+      "userFallback": "Пользователь"
+    },
+    "repost": {
+      "notAvailableMsg": "Внешние публикации нельзя репостить здесь.",
+      "notAvailableTitle": "Публикация"
+    },
+    "errors": {
+      "loadFailed": "Не удалось загрузить ленту. Попробуйте снова."
+    },
+    "praise": {
+      "title": "Похвала для {{friend}}",
+      "titleFallback": "Похвала",
+      "badge": "Похвала"
+    },
+    "reposted": "Поделился повторно"
+  },
+  "auth": {
+    "switch": {
+      "title": "Сменить пользователя",
+      "body": "Поля будут очищены. Для входа нужны почта или телефон и пароль.",
+      "confirmTitle": "Сменить пользователя",
+      "confirmBody": "Поля будут очищены. Для входа нужны почта или телефон и пароль.",
+      "confirmNo": "Отмена",
+      "confirmYes": "Продолжить"
+    },
+    "welcome": {
+      "title": "Добро пожаловать!",
+      "subtitle": "Создайте аккаунт в Viral.",
+      "secondary": "Создать аккаунт"
+    },
+    "login": {
+      "title": "Войти",
+      "subtitle": "Введите почту или телефон и пароль.",
+      "identifierPlaceholder": "Почта или телефон",
+      "passwordPlaceholder": "Ваш пароль",
+      "loginButton": "Войти",
+      "loading": "Вход…",
+      "forgotPassword": "Забыли пароль?",
+      "newHere": "Впервые здесь? Создать аккаунт",
+      "haveAccount": "Уже есть аккаунт? Войти",
+      "switchUser": "Сменить пользователя",
+      "backToLogin": "← Назад ко входу",
+      "identifierLabel": "Почта / телефон / имя пользователя",
+      "identifierRequired": "Введите почту или телефон.",
+      "passwordRequired": "Введите пароль.",
+      "failed": "Не удалось войти. Проверьте данные.",
+      "passwordLabel": "Пароль"
+    },
+    "register": {
+      "subtitle": "Создайте аккаунт в Viral.",
+      "fullNameLabel": "Имя и фамилия",
+      "fullNamePlaceholder": "Имя и фамилия",
+      "emailLabel": "Электронная почта",
+      "emailPlaceholder": "example@mail.com",
+      "phoneLabel": "Телефон",
+      "phonePlaceholder": "Номер телефона",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "Ваш пароль",
+      "passwordConfirmLabel": "Подтвердите пароль",
+      "passwordConfirmPlaceholder": "Введите пароль ещё раз",
+      "passwordHint": "Не менее 8 символов: строчные и прописные буквы, цифра и специальный символ.",
+      "submit": "Создать аккаунт",
+      "haveAccount": "Уже есть аккаунт? Войти",
+      "cta": "Уже есть аккаунт? Войти",
+      "requiredFields": "Укажите имя и почту.",
+      "failed": "Не удалось создать аккаунт. Попробуйте снова.",
+      "welcomeBody": "Ваш аккаунт создан.",
+      "passwordRequired": "Введите пароль и его подтверждение.",
+      "passwordMismatch": "Пароли должны совпадать.",
+      "welcomeTitle": "Добро пожаловать!",
+      "failedTryAgain": "Не удалось создать аккаунт. Попробуйте снова."
+    },
+    "forgot": {
+      "title": "Восстановление пароля",
+      "subtitle": "Получите код на почту или номер телефона, указанные при регистрации.",
+      "email": "Почта",
+      "phone": "Телефон",
+      "channelEmail": "Почта",
+      "channelPhone": "Телефон",
+      "emailPlaceholder": "Ваша почта при регистрации",
+      "sendCode": "Отправить код",
+      "verifyTitle": "Подтвердите код",
+      "verifySubtitle": "Введите код и новый пароль.",
+      "codePlaceholder": "Код подтверждения",
+      "newPasswordPlaceholder": "Новый пароль",
+      "newPasswordConfirmPlaceholder": "Повторите новый пароль",
+      "updateButton": "Обновить пароль",
+      "backToLogin": "← Назад ко входу",
+      "emailRequired": "Введите почту, указанную при регистрации.",
+      "phoneRequired": "Введите зарегистрированный номер телефона.",
+      "codeSentBody": "Код подтверждения отправлен.",
+      "codeFailed": "Не удалось отправить код. Попробуйте снова.",
+      "codeMustBe6": "Код должен содержать 6 цифр.",
+      "passwordMin8": "Пароль должен содержать не менее 8 символов.",
+      "updatedBody": "Пароль обновлён. Войдите с новым паролем.",
+      "codeSentTitle": "Код отправлен",
+      "codeRequired": "Введите код подтверждения.",
+      "newPasswordRequired": "Введите пароль и его подтверждение.",
+      "newPasswordMismatch": "Пароли должны совпадать.",
+      "updateFailed": "Не удалось изменить пароль.",
+      "phonePlaceholder": "Номер телефона"
+    },
+    "errors": {
+      "unknown": "Произошла ошибка."
+    }
+  },
+  "focusNetwork": {
+    "title": "Сеть Focus",
+    "subtitle": "Публикации только выбранных вами людей.",
+    "tabs": {
+      "network": "Моя сеть",
+      "discover": "Найти",
+      "requests": "Запросы"
+    },
+    "search": {
+      "networkPlaceholder": "Поиск в сети (@имя, имя)…",
+      "discoverPlaceholder": "Поиск: @имя, почта или телефон…",
+      "requestsPlaceholder": "Поиск запросов…"
+    },
+    "sections": {
+      "network": "Моя сеть",
+      "discover": "Найти",
+      "incomingRequests": "Входящие запросы"
+    },
+    "count": {
+      "people": "Пользователей: {{count}}",
+      "requests": "Запросов: {{count}}"
+    },
+    "summary": {
+      "inNetwork": "В сети Focus.",
+      "alreadyInNetwork": "Уже в вашей сети.",
+      "incomingRequest": "Отправил вам запрос.",
+      "outgoingPending": "Запрос отправлен.",
+      "discoverFallback": "Добавьте из списка поиска.",
+      "requestPending": "Запрос ожидает подтверждения."
+    },
+    "actions": {
+      "detail": "Подробнее",
+      "accept": "Принять",
+      "decline": "Отклонить",
+      "sendRequest": "Отправить запрос",
+      "addPerson": "Добавить",
+      "removeFromNetwork": "Удалить из сети",
+      "inMyNetwork": "В моей сети",
+      "pending": "Ожидание",
+      "requestExists": "Запрос уже есть"
+    },
+    "banner": {
+      "newRequestTitle": "Новый запрос",
+      "newRequestBody": "Новых запросов: {{count}}. Нажмите для просмотра."
+    },
+    "empty": {
+      "noSearchMatch": "Совпадений не найдено.",
+      "noResults": "Пока нет результатов.",
+      "noPendingRequests": "Нет ожидающих запросов."
+    },
+    "note": {
+      "backendDiscover": "Список загружается с сервера. Без соединения данные могут не обновляться."
+    },
+    "detail": {
+      "rule1": "Отправьте запрос и дождитесь подтверждения.",
+      "rule2": "Подключение возможно только с согласия обеих сторон.",
+      "rule3": "Для выполнения действий нужно подключение."
+    },
+    "alerts": {
+      "loginRequiredTitle": "Требуется вход",
+      "loginRequiredBody": "Войдите в аккаунт, чтобы продолжить.",
+      "alreadyInNetworkTitle": "Уже в вашей сети",
+      "alreadyInNetworkBody": "Этот человек уже в вашей сети Focus.",
+      "pendingTitle": "Ожидание",
+      "pendingBody": "Вы уже отправили запрос. Дождитесь подтверждения.",
+      "requestExistsTitle": "Запрос уже есть",
+      "requestExistsBody": "Этот человек отправил вам запрос. Примите его во вкладке «Запросы».",
+      "actionFailedWithConnection": "Не удалось выполнить действие. Проверьте соединение.",
+      "declineFailed": "Не удалось отклонить запрос.",
+      "requestSendFailed": "Не удалось отправить запрос.",
+      "acceptFailed": "Не удалось принять запрос."
+    },
+    "net": {
+      "invalidBaseUrl": "Неверный адрес сервера.",
+      "onlineFetchError": "Не удалось загрузить сеть Focus"
+    },
+    "loading": "Загрузка…",
+    "friend": "Друг"
+  },
+  "messages": {
+    "title": "Сообщения",
+    "subtitle": "Личные беседы с пользователями Viral",
+    "loading": "Загрузка…",
+    "you": "Вы",
+    "emptyChat": "Сообщений пока нет. Напишите первым.",
+    "placeholder": "Напишите сообщение…",
+    "send": "Отправить",
+    "emptyList": "Бесед пока нет. Откройте профиль в сети Focus и нажмите «Написать».",
+    "start": "Написать",
+    "errors": {
+      "list": "Не удалось загрузить сообщения.",
+      "chat": "Не удалось загрузить беседу.",
+      "send": "Не удалось отправить сообщение."
+    }
+  },
+  "common__dup": {
+    "warning": "Внимание",
+    "error": "Ошибка",
+    "success": "Готово",
+    "cancel": "Отмена",
+    "continue": "Продолжить",
+    "show": "Показать",
+    "hide": "Скрыть",
+    "saving": "Сохранение…",
+    "loading": "Загрузка…"
+  },
+  "pro": {
+    "uploadVideoLimit": "Лимит видео: {{limit}}.",
+    "unlimited": "Без ограничений",
+    "chronological": "Хронологическая лента для всех.",
+    "benefits": "Видео до 5 минут · 20 фото · Обложка · Значок V · Без рекламы · Создание цепочек",
+    "storeUnavailable": "Подписки пока недоступны.",
+    "actionFailed": "Не удалось выполнить действие. Попробуйте снова.",
+    "giftActive": "Подарочная подписка активна",
+    "lifetime": "Бессрочно",
+    "renewal": "Оплачено до",
+    "monthly": "Месячная подписка",
+    "yearly": "Годовая подписка",
+    "termsLink": "Условия использования",
+    "privacyLink": "Политика конфиденциальности",
+    "terms": "Продлевается автоматически, если не отменить в магазине. Перед оплатой магазин покажет итоговую цену и срок. Бесплатного пробного периода нет.",
+    "restore": "Восстановить покупки",
+    "manage": "Управлять подпиской",
+    "cover": "Выбрать обложку",
+    "removeCover": "Удалить обложку",
+    "gift": "Подарить Pro",
+    "userId": "ID получателя",
+    "days": "дн.",
+    "customDate": "Выбрать срок",
+    "grant": "Подарить Pro",
+    "revoke": "Отозвать подарок Pro",
+    "giftSaved": "Подарок обновлён. Платная подписка не изменена.",
+    "photoLimit": "Можно добавить до {{count}} фото.",
+    "postFailed": "Не удалось опубликовать. Данные сохранены в форме. Попробуйте снова."
+  },
+  "chains": {
+    "nav": "Цепочки",
+    "title": "Начните — пусть станет Viral",
+    "subtitle": "Участие бесплатно. Создание с Pro. По три приглашения на участника.",
+    "invite": "Вставьте ссылку-приглашение",
+    "joinInvite": "Присоединиться по приглашению",
+    "start": "Создать цепочку",
+    "name": "Название цепочки",
+    "description": "Что будут делать участники?",
+    "endDate": "Дата окончания ГГГГ-ММ-ДД (необязательно)",
+    "private": "Только по приглашению",
+    "proRequired": "Участие бесплатно. Для создания нужен Pro.",
+    "refresh": "Обновить цепочки",
+    "archived": "В архиве",
+    "remaining": "Осталось приглашений",
+    "members": "участников",
+    "join": "Присоединиться",
+    "share": "Поделиться приглашением",
+    "archive": "Архивировать цепочку",
+    "failed": "Не удалось загрузить или обновить цепочки. Попробуйте снова.",
+    "target": "Цель по участникам (2–1 000 000)",
+    "targetHint": "Включает создателя. При достижении цели цепочка считается успешной.",
+    "explore": "Найти цепочки",
+    "search": "Поиск цепочек",
+    "filters": "Фильтры",
+    "active": "Активные",
+    "successful": "Успешные",
+    "joined": "Мои участия",
+    "all": "Все",
+    "sortLabel": "Сортировка",
+    "sort": {
+      "newest": "Сначала новые",
+      "oldest": "Сначала старые",
+      "members": "Больше участников"
+    },
+    "since": "С ГГГГ-ММ-ДД",
+    "until": "До ГГГГ-ММ-ДД",
+    "minMembers": "Минимум участников",
+    "resetFilters": "Сбросить фильтры",
+    "memberCount": "Участников: {{count}}",
+    "progress": "{{current}} / {{target}} чел.",
+    "empty": "Нет цепочек по этим фильтрам.",
+    "loadMore": "Загрузить ещё",
+    "filterError": "Проверьте фильтры и соединение и повторите попытку.",
+    "joinFailed": "Не удалось присоединиться. Цепочка могла закрыться.",
+    "errors": {
+      "active-chain-exists": "У вас уже есть активная цепочка.",
+      "chain-cooldown": "Подождите семь дней после предыдущего запуска.",
+      "invite-limit": "Все три приглашения использованы.",
+      "invite-required": "Требуется действительное приглашение.",
+      "pro-required": "Для создания цепочки нужен Pro.",
+      "chain-not-available": "Эта цепочка больше недоступна.",
+      "invalid-chain": "Проверьте название, цель и даты.",
+      "retry-request": "Данные изменились. Попробуйте снова.",
+      "rules-required": "Принимаю правила и отвечаю за содержание цепочки.",
+      "proof-required": "Опишите выполненное (для текста минимум 10 символов).",
+      "invalid-chain-media": "Не удалось загрузить. Проверьте формат, лимит и соединение.",
+      "chain-media-limit": "Не удалось загрузить. Проверьте формат, лимит и соединение."
+    },
+    "badges": {
+      "10": "Искра",
+      "50": "Зажигатель",
+      "100": "Мастер цепочек",
+      "500": "Пионер Viral",
+      "1000": "Посол Viral",
+      "10000": "Легенда Viral",
+      "100000": "Феномен Viral",
+      "1000000": "Икона Viral"
+    }
+  },
+  "bridge": {
+    "title": "Мост Viral",
+    "subtitle": "Ваши каналы. Видны только вам.",
+    "deviceHint": "YouTube · Выбор каналов хранится на этом устройстве.",
+    "notConfigured": "Подключение YouTube пока не настроено.",
+    "invalidChannel": "Введите корректное имя или ссылку канала YouTube.",
+    "failed": "Не удалось подключиться. Попробуйте снова.",
+    "readFailed": "Не удалось прочитать сохранённые каналы.",
+    "limit": "Можно добавить до 10 каналов.",
+    "channel": "Канал YouTube",
+    "add": "Добавить канал",
+    "remove": "Удалить",
+    "saveFailed": "Не удалось сохранить.",
+    "openFailed": "Не удалось открыть ссылку.",
+    "open": "Открыть в YouTube",
+    "empty": "Публикаций пока нет.",
+    "loading": "Загрузка публикаций…"
+  },
+  "age": {
+    "title": "Проверка возраста: {{minAge}}+",
+    "subtitle": "Укажите дату рождения, чтобы продолжить.",
+    "hint": "Дата рождения: ГГГГ-ММ-ДД",
+    "invalid": "Введите корректную дату в формате ГГГГ-ММ-ДД.",
+    "privacy": "Используется только для проверки возраста.",
+    "restricted": "Доступ ограничен",
+    "restrictedBody": "Для использования Viral вам должно быть не менее {{minAge}} лет."
+  },
+  "terms": {
+    "title": "Условия использования и правила сообщества",
+    "subtitle": "Примите следующие правила, чтобы продолжить.",
+    "rulesTitle": "Правила сообщества",
+    "rulesBody": "Viral не допускает травлю, язык ненависти, наготу, эксплуатацию, угрозы, прославление насилия, незаконную деятельность, спам, мошенничество и оскорбительное поведение.",
+    "reportTitle": "Жалобы и блокировка",
+    "reportBody": "Вы можете пожаловаться на контент и заблокировать пользователя. Его публикации скроются из вашей ленты.",
+    "moderationTitle": "Модерация",
+    "moderationBody": "Жалобы на контент и аккаунты проверяются. Недопустимый контент может быть удалён, а нарушающие аккаунты приостановлены или закрыты.",
+    "accountTitle": "Аккаунт и ответственность",
+    "accountBody": "Вы отвечаете за свои публикации. Не размещайте вредный, вводящий в заблуждение, незаконный или нарушающий права контент. За нарушение аккаунт может быть ограничен или удалён.",
+    "footnote": "Нажимая «Принять и продолжить», вы соглашаетесь с условиями и правилами сообщества.",
+    "accept": "Принять и продолжить"
+  },
+  "logs": {
+    "title": "Отправки в Instagram",
+    "subtitle": "Запросы на отправку из Viral в Instagram.",
+    "noCaption": "Без подписи",
+    "empty": "Записей пока нет.",
+    "refresh": "Обновить"
+  },
+  "connections": {
+    "description": "Выберите внешние аккаунты, подключённые к Viral."
+  },
+  "api": {
+    "session": "Не удалось подтвердить сеанс. Войдите снова.",
+    "notFound": "Запрошенный объект не найден.",
+    "timeout": "Время ожидания истекло. Попробуйте снова."
+  },
+  "update": {
+    "title": "Доступно обновление",
+    "body": "Доступна новая версия. Обновите приложение, чтобы продолжить.",
+    "action": "Обновить"
+  },
+  "chainFlow": {
+    "details": "О цепочке",
+    "proofType": "Необходимое подтверждение",
+    "text": "Письменный отчёт",
+    "photo": "Фото",
+    "video": "Видео",
+    "goal": "Цель выполнений (2–1 000 000)",
+    "progress": "Подтверждено: {{count}} / цель {{target}}",
+    "successHint": "Участие не считается выполнением. Каждый участник учитывается один раз после одобрения подтверждения.",
+    "joinConsent": "Я прочитал задание полностью и понимаю требования.",
+    "confirmJoin": "Подтвердить участие",
+    "submitProof": "Отправить подтверждение",
+    "proofText": "Опишите выполненное (для текста минимум 10 символов).",
+    "proofConsent": "Я выполнил задание. Подтверждение моё, достоверное и соответствует правилам.",
+    "rules": "Запрещены сексуальный контент, насилие, политический контент, ненависть, опасные и незаконные задания. Уважайте частную жизнь и согласие. За содержание отвечает создатель. Контент и подтверждения публикуются после проверки.",
+    "ownerConsent": "Принимаю правила и отвечаю за содержание цепочки.",
+    "launchMedia": "Фото или видео для запуска (необязательно)",
+    "pendingHint": "Цепочка и карточка появятся после одобрения.",
+    "pending": "Ожидает проверки",
+    "approved": "Одобрено",
+    "rejected": "Отклонено",
+    "reviewQueue": "Проверка цепочек",
+    "reviewReason": "Причина отказа или удаления",
+    "reviewHint": "Прочтите весь текст, проверьте все фото и видео целиком, правила и связь с заданием. Свои материалы одобрять нельзя.",
+    "approve": "Одобрить",
+    "reject": "Отклонить / удалить",
+    "reviewError": "Не удалось сохранить проверку. Проверьте причину; нельзя одобрять свои материалы.",
+    "launchCard": "Здесь начинается новая цепочка",
+    "joinCard": "Участвует · задание ещё не выполнено",
+    "completeCard": "Задание выполнено · подтверждение проверено",
+    "focusOnly": "Видно участнику и его сети Focus.",
+    "reportReason": "Опишите проблему с цепочкой",
+    "mediaLimits": "Лимит: {{photos}} фото или одно видео до {{seconds}} секунд.",
+    "mediaError": "Не удалось загрузить. Проверьте формат, лимит и соединение."
+  },
+  "ads": {
+    "sponsored": "Реклама",
+    "learnMore": "Подробнее",
+    "play": "Смотреть рекламное видео",
+    "linkError": "Не удалось открыть ссылку.",
+    "manage": "Управление рекламой",
+    "managementHint": "Показываются только активные объявления по расписанию после каждых 7 публикаций. Pro без рекламы. Нет кампаний — нет рекламы.",
+    "brand": "Бренд / компания",
+    "title": "Заголовок объявления",
+    "body": "Текст объявления",
+    "url": "Ссылка перехода (HTTPS)",
+    "mediaHint": "Необязательно: одно фото или видео до 30 секунд. Формат отображения 16:9.",
+    "startsAt": "Начало ГГГГ-ММ-ДД (необязательно)",
+    "endsAt": "Конец ГГГГ-ММ-ДД (необязательно)",
+    "active": "Показ включён",
+    "draft": "Показ выключен / черновик",
+    "empty": "Пока нет кампаний.",
+    "edit": "Изменить",
+    "preview": "Предпросмотр",
+    "pause": "Остановить показ",
+    "publish": "Включить показ",
+    "saveError": "Не удалось сохранить. Проверьте поля, HTTPS, даты и лимиты медиа."
+  },
+  "googleAds": {
+    "privacy": "Настройки конфиденциальности рекламы",
+    "privacyError": "Не удалось открыть настройки. Попробуйте снова.",
+    "testPreview": "Предпросмотр тестовой рекламы Google",
+    "testNotice": "Тестовая реклама Google. Оплата и доход не начисляются.",
+    "noFill": "Тестовая реклама не загружена. Проверьте соединение и откройте снова."
+  }
+}

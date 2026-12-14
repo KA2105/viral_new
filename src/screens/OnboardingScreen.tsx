@@ -37,13 +37,14 @@ const LANG_STORAGE_KEY = 'viral_language';
 // ✅ App.tsx ile aynı anahtar: onboarding bitince Auth ekranına zorlamak için
 const FORCE_AUTH_KEY = 'viral.forceAuthAfterLogout'; // "1" | ""
 
-type LangCode = 'tr' | 'en' | 'de' | 'fr' | 'es' | 'pt' | 'ar' | 'hi' | 'zh';
+type LangCode = 'tr' | 'en' | 'de' | 'fr' | 'es' | 'pt' | 'ar' | 'hi' | 'zh' | 'ru';
 
 // ✅ Tek satır: sadece native isim (English satırı yok)
 // ✅ label artık kullanılmıyor ama yapıyı bozmamak için tutuyoruz (gerekirse başka yerde kullanılır)
 const LANGUAGE_OPTIONS: { code: LangCode; label: string; nativeLabel: string }[] = [
   { code: 'tr', label: 'Turkish', nativeLabel: 'Türkçe' },
   { code: 'en', label: 'English', nativeLabel: 'English' },
+  { code: 'ru', label: 'Russian', nativeLabel: 'Русский' },
   { code: 'de', label: 'German', nativeLabel: 'Deutsch' },
   { code: 'fr', label: 'French', nativeLabel: 'Français' },
   { code: 'es', label: 'Spanish', nativeLabel: 'Español' },
@@ -267,7 +268,7 @@ const OnboardingScreen: React.FC<Props> = ({ onFinish }) => {
       >
         {slides.map(slide => (
           <View key={slide.id} style={[styles.slide, { width }]}>
-            <Image source={slide.image} style={styles.slideImage} />
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 }}><Image source={VIRAL_LOGO} style={{ width: 110, height: 110, borderRadius: 55, marginBottom: 30 }} /><Text style={{ color: '#FFF', fontSize: 28, fontWeight: '800', textAlign: 'center', marginBottom: 20 }}>{t('onboarding.slides.' + slide.id + '.title')}</Text><Text style={{ color: '#D4D7DF', fontSize: 17, lineHeight: 27, textAlign: 'center' }}>{t('onboarding.slides.' + slide.id + '.body')}</Text></View>
           </View>
         ))}
       </ScrollView>

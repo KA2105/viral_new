@@ -1,4 +1,7 @@
+import { parseChainInvite } from './chainInvites';
+
 export type ViralDeepLink =
+  | { type: 'chain'; chainId: number; inviteCode: string }
   | { type: 'post'; postId: string }
   | { type: 'profile'; handle: string }
   | { type: 'messages'; userId?: number }
@@ -15,6 +18,8 @@ function cleanSegment(value: string | undefined | null): string {
 export function parseViralDeepLink(rawUrl: string | null | undefined): ViralDeepLink | null {
   const raw = String(rawUrl ?? '').trim();
   if (!raw) return null;
+  const chain = parseChainInvite(raw);
+  if (chain) return { type: 'chain', ...chain };
 
   // Custom scheme used by the server landing pages and notifications.
   const custom = raw.match(/^viral:\/\/(post|profile|messages|home)(?:\/([^?#/]+))?/i);

@@ -12,18 +12,44 @@
     "loading": "Loading...",
     "warning": "Warning",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "retry": "Try again",
+    "share": "Share",
+    "required": "Fill in the required fields."
   },
   "onboarding": {
     "language": {
       "title": "Select Language",
       "subtitle": "Choose your language to continue",
-      "hint": "You can change language later from Profile screen."
+      "hint": "You can change language later from Profile screen.",
+      "error": "Could not change language. Try again."
     },
     "buttons": {
       "skip": "Skip",
       "next": "Next",
       "start": "Start"
+    },
+    "slides": {
+      "1": {
+        "title": "Make progress with tasks",
+        "body": "Create a task or request one. Complete it and share your progress."
+      },
+      "2": {
+        "title": "Share photos and videos",
+        "body": "Use + to share moments. Free: 5 photos and 30 seconds. Pro: 20 photos and 5 minutes."
+      },
+      "3": {
+        "title": "Connect and share",
+        "body": "Connect your external accounts and complete sharing in the selected app."
+      },
+      "4": {
+        "title": "Start something Viral",
+        "body": "Discover chains and join for free. With Pro, start a chain and set a participant target."
+      },
+      "5": {
+        "title": "Your feed, your choice",
+        "body": "A chronological feed without an algorithm. Choose the people you follow in Focus."
+      }
     }
   },
   "profile": {
@@ -61,7 +87,9 @@
       "saveSuccess": "Your profile information has been updated.",
       "savedLocalButBackendFailed": "Profile was saved, but it could not be written to the server.",
       "passwordChangeFailed": "Password could not be updated.",
-      "passwordChangeSuccess": "Your password has been updated."
+      "passwordChangeSuccess": "Your password has been updated.",
+      "invalidHandle": "Username: 3–24 letters, numbers, underscores or dots.",
+      "codeSendFailed": "Could not send code. Try again."
     },
     "verify": {
       "sectionTitle": "Phone verification",
@@ -211,7 +239,10 @@
       "proInfoTitle": "Viral Pro",
       "proInfoBody": "You are currently at the planning stage of Pro features. As you get closer to launch, you’ll detail Pro and long-video support. 🚀",
       "pickErrorTitle": "Video could not be selected",
-      "pickErrorBody": "An error occurred while selecting video. Please try again."
+      "pickErrorBody": "An error occurred while selecting video. Please try again.",
+      "dynamicLimitBody": "This account supports videos up to {{limit}}.",
+      "uploadFailedTitle": "Could not upload video",
+      "uploadFailedBody": "Check your connection and retry. Your video is kept."
     },
     "share": {
       "plannedLabel": "Planned share",
@@ -234,7 +265,8 @@
       "plannedLabel": "Planned share:",
       "videoLabel": "📹 Video: {{label}}",
       "videoFallback": "selected video",
-      "noTaskSelected": "No task selected"
+      "noTaskSelected": "No task selected",
+      "imagesLabel": "{{count}} photos added"
     },
     "submit": {
       "creating": "Creating...",
@@ -247,6 +279,54 @@
       "successTitle": "Success",
       "successTaskBody": "Task card has been shared in the feed.",
       "successFreeBody": "Your free share card has been added to the feed."
+    },
+    "images": {
+      "pickErrorTitle": "Could not select photos",
+      "pickErrorBody": "Try selecting your photos again.",
+      "label": "Photos",
+      "hint": "You can select up to {{count}} photos.",
+      "pick": "Choose photo",
+      "change": "Change photos",
+      "notSelected": "No photo selected",
+      "selectedCount": "{{count}} photos selected",
+      "clearAll": "Clear all",
+      "uploadFailedTitle": "Could not upload photos",
+      "uploadFailedBody": "Check your connection and retry. Selected photos are kept.",
+      "selectedCount_one": "{{count}} photos selected",
+      "selectedCount_other": "{{count}} photos selected"
+    },
+    "praise": {
+      "missingFriendTitle": "Choose a friend",
+      "missingFriendBody": "Enter a friend name or username.",
+      "missingMessageTitle": "Add a message",
+      "missingMessageBody": "Write a short praise message.",
+      "successBody": "Your praise was added to the feed.",
+      "screenTitle": "Share praise",
+      "description": "Write a short message to appreciate a friend.",
+      "friendFallback": "your friend",
+      "friendLabel": "Friend",
+      "friendPlaceholder": "Friend name or username",
+      "categoryLabel": "Category",
+      "messageLabel": "Short message",
+      "messagePlaceholder": "Example: Your energy lifted everyone today.",
+      "submit": "Share praise",
+      "badge": "Praise",
+      "previewEmptyMessage": "Your praise message will appear here.",
+      "previewFriendHint": "The friend you select will be notified.",
+      "categories": {
+        "kindness": "Kindness",
+        "success": "Success",
+        "support": "Support",
+        "energy": "Energy",
+        "creativity": "Creativity",
+        "leadership": "Leadership"
+      },
+      "successTitle": "Success",
+      "previewMessageLabel": "Short message",
+      "categoryFallback": "Praise",
+      "tab": "Praise",
+      "feedTitle": "Praise for {{friend}}",
+      "previewTitle": "Praise for {{friend}}"
     }
   },
   "tasks": {
@@ -505,7 +585,12 @@
     "infoTitle": "About external sharing",
     "infoBody": "You see a summary below to share cards created on Viral to your connected accounts. In this version, sharing is informational; you must open the relevant app for actual sharing.",
     "shareAllTitle": "Share on all accounts",
-    "shareAllBody": "We assume you shared on your connected accounts. Sharing is simulated in this version."
+    "shareAllBody": "We assume you shared on your connected accounts. Sharing is simulated in this version.",
+    "instagramQuestion": "Where on Instagram?",
+    "instagramStory": "Story",
+    "instagramFeed": "Post",
+    "instagramDirect": "Direct message",
+    "nativeShareNote": "Finish sharing in the selected app."
   },
   "share": {
     "requireAccounts": {
@@ -523,7 +608,8 @@
     "tasks": "Tasks",
     "profile": "Profile",
     "logout": "Log out",
-    "messages": "Messages"
+    "messages": "Messages",
+    "notifications": "Notifications"
   },
   "feed": {
     "guestName": "guest",
@@ -548,13 +634,19 @@
     },
     "post": {
       "genericTitle": "Share",
-      "genericName": "Post"
+      "genericName": "Post",
+      "showLess": "Show less",
+      "readMore": "Read more"
     },
     "badges": {
       "taskCard": "Task card"
     },
     "external": {
-      "badge": "External share"
+      "badge": "External share",
+      "videoTitle": "Shared video",
+      "imagesTitle": "Shared photos",
+      "linkTitle": "Shared link",
+      "genericTitle": "External share"
     },
     "labels": {
       "descriptionPrefix": "Description:"
@@ -577,12 +669,16 @@
       "noAccountsTitle": "Connect your accounts first",
       "noAccountsBody": "To share on external platforms, you need to connect your accounts first.",
       "goProfileTitle": "Connect your accounts",
-      "goProfileBody": "On the Profile screen, use the “Connect my accounts” section to add your external accounts."
+      "goProfileBody": "On the Profile screen, use the “Connect my accounts” section to add your external accounts.",
+      "successMessage": "Complete your share on {{platform}}.",
+      "successTitle": "Success"
     },
     "video": {
       "info": "📹 A video is planned with this card.",
       "watch": "Watch video",
-      "sheetTitlePrefix": "Card with video:"
+      "sheetTitlePrefix": "Card with video:",
+      "missing": "No valid video in this post.",
+      "closeInline": "Close video"
     },
     "comments": {
       "offLabel": "Comments turned off",
@@ -614,7 +710,9 @@
       "close": "Close",
       "addedComment": "You added a comment to the post titled “{{title}}”.",
       "reported": "You reported the post “{{title}}”.",
-      "blocked": "You blocked {{author}}."
+      "blocked": "You blocked {{author}}.",
+      "generic": "You have a new notification.",
+      "shared": "Shared on {{platform}}."
     },
     "freeVideo": {
       "title": "Video",
@@ -628,7 +726,9 @@
       "delete": "Delete card",
       "noPermission": "This card isn't yours. You can't delete it.",
       "report": "Report",
-      "blockUser": "Block User"
+      "blockUser": "Block User",
+      "openComments": "Open comments",
+      "closeComments": "Close comments"
     },
     "time": {
       "justNow": "just now",
@@ -675,7 +775,27 @@
       "emptyDate": "There are no posts to show for this date.",
       "empty": "There are no posts to show.",
       "loadingOlder": "Loading older posts..."
-    }
+    },
+    "likes": {
+      "title": "Likes",
+      "loading": "Loading likes…",
+      "detailNotAvailable": "The count is available, but the user list is not available yet.",
+      "empty": "No likes yet.",
+      "userFallback": "User"
+    },
+    "repost": {
+      "notAvailableMsg": "External posts cannot be reposted here.",
+      "notAvailableTitle": "Share"
+    },
+    "errors": {
+      "loadFailed": "Could not load feed. Try again."
+    },
+    "praise": {
+      "title": "Praise for {{friend}}",
+      "titleFallback": "Praise post",
+      "badge": "Praise"
+    },
+    "reposted": "Reposted"
   },
   "common__dup": {
     "warning": "Warning",
@@ -691,11 +811,16 @@
   "auth": {
     "switch": {
       "title": "Switch user",
-      "body": "Fields will be cleared. Email/phone + password are required to sign in."
+      "body": "Fields will be cleared. Email/phone + password are required to sign in.",
+      "confirmTitle": "Switch user",
+      "confirmBody": "Fields will be cleared. Email/phone + password are required to sign in.",
+      "confirmNo": "Cancel",
+      "confirmYes": "Continue"
     },
     "welcome": {
       "title": "Welcome 👋",
-      "subtitle": "Registration form for real users."
+      "subtitle": "Registration form for real users.",
+      "secondary": "Create account"
     },
     "login": {
       "title": "Sign in",
@@ -708,7 +833,12 @@
       "newHere": "New here? Create an account",
       "haveAccount": "Already have an account? Sign in",
       "switchUser": "Switch user",
-      "backToLogin": "← Back to login"
+      "backToLogin": "← Back to login",
+      "identifierLabel": "Email / phone / username",
+      "identifierRequired": "Enter your email or phone number.",
+      "passwordRequired": "Enter your password.",
+      "failed": "Could not sign in. Check your details.",
+      "passwordLabel": "Password"
     },
     "register": {
       "subtitle": "Registration form for real users.",
@@ -725,7 +855,14 @@
       "passwordHint": "Password must be at least 8 characters and include upper/lowercase letters, a number, and a symbol.",
       "submit": "Create account",
       "haveAccount": "Already have an account? Sign in",
-      "cta": "Already have an account? Sign in"
+      "cta": "Already have an account? Sign in",
+      "requiredFields": "Name and email are required.",
+      "failed": "Could not create account. Try again.",
+      "welcomeBody": "Your account has been created.",
+      "passwordRequired": "Password and confirmation are required.",
+      "passwordMismatch": "Password and confirmation must match.",
+      "welcomeTitle": "Welcome 👋",
+      "failedTryAgain": "Could not create account. Try again."
     },
     "forgot": {
       "title": "Forgot password",
@@ -742,7 +879,23 @@
       "newPasswordPlaceholder": "New password",
       "newPasswordConfirmPlaceholder": "New password (confirm)",
       "updateButton": "Update password",
-      "backToLogin": "← Back to login"
+      "backToLogin": "← Back to login",
+      "emailRequired": "Enter your registered email.",
+      "phoneRequired": "Enter your registered phone number.",
+      "codeSentBody": "A verification code has been sent.",
+      "codeFailed": "Could not send code. Try again.",
+      "codeMustBe6": "The code must have 6 digits.",
+      "passwordMin8": "Password must have at least 8 characters.",
+      "updatedBody": "Password updated. Sign in with your new password.",
+      "codeSentTitle": "Verification code sent",
+      "codeRequired": "Please enter the verification code.",
+      "newPasswordRequired": "Password and confirmation are required.",
+      "newPasswordMismatch": "Password and confirmation must match.",
+      "updateFailed": "Password could not be updated.",
+      "phonePlaceholder": "5x xx xx xx"
+    },
+    "errors": {
+      "unknown": "Something went wrong."
     }
   },
   "focusNetwork": {
@@ -820,7 +973,9 @@
     "net": {
       "invalidBaseUrl": "API_BASE_URL seems invalid.",
       "onlineFetchError": "Focus Network online fetch error"
-    }
+    },
+    "loading": "Loading...",
+    "friend": "Friend"
   },
   "messages": {
     "title": "Messages",
@@ -837,5 +992,230 @@
       "chat": "Chat could not be loaded.",
       "send": "Message could not be sent."
     }
+  },
+  "pro": {
+    "uploadVideoLimit": "Video limit: {{limit}}.",
+    "unlimited": "Unlimited",
+    "chronological": "Chronological feed for everyone.",
+    "benefits": "5-minute videos · 20 photos · Cover · V badge · No ads · Start chains",
+    "storeUnavailable": "Subscriptions are not available yet.",
+    "actionFailed": "Could not complete the action. Try again.",
+    "giftActive": "Gift membership active",
+    "lifetime": "Lifetime",
+    "renewal": "Paid access until",
+    "monthly": "Monthly subscription",
+    "yearly": "Yearly subscription",
+    "termsLink": "Terms of use",
+    "privacyLink": "Privacy policy",
+    "terms": "Renews automatically unless cancelled in your store account. The store shows the final local price and period before payment. No free trial.",
+    "restore": "Restore purchases",
+    "manage": "Manage subscription",
+    "cover": "Choose profile cover",
+    "removeCover": "Remove cover",
+    "gift": "Gift Pro membership",
+    "userId": "Recipient user ID",
+    "days": "days",
+    "customDate": "Choose expiry date",
+    "grant": "Give Pro",
+    "revoke": "Revoke gift Pro",
+    "giftSaved": "Gift updated. Paid subscriptions are unchanged.",
+    "photoLimit": "You can share up to {{count}} photos.",
+    "postFailed": "Could not publish. Your content is still in the form. Try again."
+  },
+  "chains": {
+    "title": "Start it. Let it go Viral.",
+    "subtitle": "Free to join. Pro to start. Three invitations per member.",
+    "invite": "Paste invitation link",
+    "joinInvite": "Join with invitation",
+    "start": "Start a chain",
+    "name": "Chain name",
+    "description": "What will participants do?",
+    "endDate": "End date YYYY-MM-DD (optional)",
+    "private": "Invitation only",
+    "proRequired": "Joining is free. Starting requires Pro.",
+    "refresh": "Refresh chains",
+    "archived": "Archived",
+    "remaining": "Invitations remaining",
+    "members": "participants",
+    "join": "Join",
+    "share": "Share invitation",
+    "archive": "Archive chain",
+    "failed": "Could not load or update chains. Try again.",
+    "errors": {
+      "active-chain-exists": "You already have an active chain.",
+      "chain-cooldown": "Wait seven days after your previous start.",
+      "invite-limit": "All three invitations have been used.",
+      "invite-required": "A valid invitation is required.",
+      "pro-required": "Starting a chain requires Pro.",
+      "chain-not-available": "This chain is no longer available.",
+      "invalid-chain": "Check the name, target and dates.",
+      "retry-request": "Another change occurred. Try again.",
+      "rules-required": "I accept the rules and take responsibility for this chain's content.",
+      "proof-required": "Explain what you did (at least 10 characters for written proof).",
+      "invalid-chain-media": "Media could not be uploaded. Check the format, membership limits and connection.",
+      "chain-media-limit": "Media could not be uploaded. Check the format, membership limits and connection."
+    },
+    "nav": "Chains",
+    "target": "Participant target (2–1,000,000)",
+    "targetHint": "Includes the creator. Reaching this target marks the chain successful.",
+    "explore": "Discover chains",
+    "search": "Search chains",
+    "filters": "Filters",
+    "active": "Active",
+    "successful": "Successful",
+    "joined": "Joined",
+    "all": "All",
+    "sortLabel": "Sort by",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "members": "Most participants"
+    },
+    "since": "From YYYY-MM-DD",
+    "until": "To YYYY-MM-DD",
+    "minMembers": "Minimum participants",
+    "resetFilters": "Reset filters",
+    "memberCount": "{{count}} participants",
+    "progress": "{{current}} / {{target}} people",
+    "empty": "No chains match these filters.",
+    "loadMore": "Load more",
+    "filterError": "Check filters and connection, then retry.",
+    "joinFailed": "Could not join. The chain may have closed.",
+    "badges": {
+      "10": "Spark",
+      "50": "Igniter",
+      "100": "Chain master",
+      "500": "Viral pioneer",
+      "1000": "Viral ambassador",
+      "10000": "Viral legend",
+      "100000": "Viral phenomenon",
+      "1000000": "Viral icon"
+    }
+  },
+  "bridge": {
+    "title": "Viral Bridge",
+    "subtitle": "Your selected channels. Visible only to you.",
+    "deviceHint": "YouTube · Channel choices are stored on this device.",
+    "notConfigured": "YouTube connection is not enabled yet.",
+    "invalidChannel": "Enter a valid YouTube handle or channel URL.",
+    "failed": "Could not connect. Try again.",
+    "readFailed": "Could not read saved channels.",
+    "limit": "You can add up to 10 channels.",
+    "channel": "YouTube channel",
+    "add": "Add channel",
+    "remove": "Remove",
+    "saveFailed": "Could not save.",
+    "openFailed": "Could not open link.",
+    "open": "Open on YouTube",
+    "empty": "No posts yet.",
+    "loading": "Loading posts…"
+  },
+  "age": {
+    "title": "Age verification: {{minAge}}+",
+    "subtitle": "Enter your date of birth to continue.",
+    "hint": "Date of birth: YYYY-MM-DD",
+    "invalid": "Enter a valid date in YYYY-MM-DD format.",
+    "privacy": "Used only to verify your age.",
+    "restricted": "Access restricted",
+    "restrictedBody": "You must be {{minAge}} or older to use Viral."
+  },
+  "terms": {
+    "title": "Terms of Use & Community Guidelines",
+    "subtitle": "Accept the following rules to continue.",
+    "rulesTitle": "Community rules",
+    "rulesBody": "Viral does not tolerate harassment, hate speech, nudity, exploitation, threats, glorification of violence, illegal activity, spam, fraud or abusive behavior.",
+    "reportTitle": "Reporting & blocking",
+    "reportBody": "You can report content and block users in the app. Blocked users’ content is hidden from your feed.",
+    "moderationTitle": "Moderation",
+    "moderationBody": "Reported content and accounts are reviewed. Objectionable content may be removed and abusive accounts suspended or terminated.",
+    "accountTitle": "Account & responsibility",
+    "accountBody": "You are responsible for what you share. Do not post harmful, misleading, illegal or rights-violating content. Accounts that break these rules may be restricted or deleted.",
+    "footnote": "By selecting Accept & Continue, you agree to these terms and community guidelines.",
+    "accept": "Accept & Continue"
+  },
+  "logs": {
+    "title": "Instagram shares",
+    "subtitle": "Requests sent from Viral for Instagram sharing.",
+    "noCaption": "No caption",
+    "empty": "No share records yet.",
+    "refresh": "Refresh"
+  },
+  "connections": {
+    "description": "Choose which external accounts are connected to Viral."
+  },
+  "api": {
+    "session": "Session could not be verified. Sign in again.",
+    "notFound": "The requested item was not found.",
+    "timeout": "The request timed out. Try again."
+  },
+  "update": {
+    "title": "Update available",
+    "body": "A new version is available. Update to continue.",
+    "action": "Update"
+  },
+  "chainFlow": {
+    "details": "View chain",
+    "proofType": "Required proof",
+    "text": "Written account",
+    "photo": "Photo",
+    "video": "Video",
+    "goal": "Completed-task goal (2–1,000,000)",
+    "progress": "{{count}} verified completions / goal {{target}}",
+    "successHint": "Joining does not count as completion. Each participant counts once after their required proof is approved.",
+    "joinConsent": "I have read the full task and understand what is required.",
+    "confirmJoin": "Confirm participation",
+    "submitProof": "Submit completion proof",
+    "proofText": "Explain what you did (at least 10 characters for written proof).",
+    "proofConsent": "I completed the task. This is my own truthful proof and follows the rules.",
+    "rules": "No sexual content, violence, political content, hate, dangerous or illegal tasks. Respect privacy and consent. The creator is responsible for the chain content. Content and proof require moderator approval before publication.",
+    "ownerConsent": "I accept the rules and take responsibility for this chain's content.",
+    "launchMedia": "Launch photo or video (optional)",
+    "pendingHint": "Submitted for review. The chain and its launch card appear after approval.",
+    "pending": "Awaiting review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "reviewQueue": "Chain moderation",
+    "reviewReason": "Reason for rejection or removal",
+    "reviewHint": "Read all text and review every photo and the entire video. Confirm task relevance and the rules. You cannot approve your own submissions.",
+    "approve": "Approve",
+    "reject": "Reject / remove",
+    "reviewError": "Review failed. Check the reason and ensure you are not reviewing your own submission.",
+    "launchCard": "A new chain starts here",
+    "joinCard": "Joined a chain · task not completed yet",
+    "completeCard": "A task completed · proof verified",
+    "focusOnly": "Visible to the participant and their Focus network.",
+    "reportReason": "Describe the problem with this chain",
+    "mediaLimits": "Your limits: {{photos}} photos or one video up to {{seconds}} seconds.",
+    "mediaError": "Media could not be uploaded. Check the format, membership limits and connection."
+  },
+  "ads": {
+    "sponsored": "Advertisement",
+    "learnMore": "Learn more",
+    "play": "Play advertisement video",
+    "linkError": "The link could not be opened.",
+    "manage": "Advertisement management",
+    "managementHint": "Only active, scheduled ads are shown after every 7 feed posts. Pro remains ad-free. No ad appears when no campaign is available.",
+    "brand": "Brand / business",
+    "title": "Advertisement title",
+    "body": "Advertisement text",
+    "url": "Destination link (HTTPS)",
+    "mediaHint": "Optional: one photo or one video up to 30 seconds. Displayed in a 16:9 frame.",
+    "startsAt": "Start date YYYY-MM-DD (optional)",
+    "endsAt": "End date YYYY-MM-DD (optional)",
+    "active": "Publishing enabled",
+    "draft": "Publishing paused / draft",
+    "empty": "No campaigns yet.",
+    "edit": "Edit",
+    "preview": "Preview",
+    "pause": "Pause",
+    "publish": "Publish",
+    "saveError": "Could not save. Check required fields, HTTPS link, dates and media limits."
+  },
+  "googleAds": {
+    "privacy": "Advertising privacy choices",
+    "privacyError": "Privacy choices could not be opened. Please try again.",
+    "testPreview": "Google test ad preview",
+    "testNotice": "Google test ad. This is not a paid placement and does not generate revenue.",
+    "noFill": "Google could not return a test ad. Check the connection and try reopening this preview."
   }
 }

@@ -22,6 +22,7 @@ const STORAGE_LIKED_BY_ME_KEY = 'feed_v1_liked_by_me'; // postId -> true
 
 // ✅ NEW: Remote'a gidemeyen işlemler kaybolmasın (diğer kullanıcılar görsün diye sonra retry)
 const STORAGE_PENDING_ACTIONS_KEY = 'feed_v1_pending_actions';
+function feedStorageKey(key: string) { return key === STORAGE_KEY ? key : key + ':' + (useAuth.getState().backendUserId || 'guest'); }
 
 // 🔌 Backend tabanı
 import { API_BASE_URL } from '../config/api';
@@ -168,6 +169,9 @@ const normalizePost = (raw: any): Post => {
 
   return {
     ...raw,
+    title: String(raw?.title ?? raw?.taskTitle ?? ''),
+    body: String(raw?.body ?? ''),
+    isTaskCard: typeof raw?.isTaskCard === 'boolean' ? raw.isTaskCard : raw?.isFreePost === false && !raw?.isPraisePost,
 
     id: raw?.id === undefined || raw?.id === null ? String(Date.now()) : String(raw.id),
 
@@ -195,9 +199,9 @@ const normalizePost = (raw: any): Post => {
       typeof (raw as any).reshareCount === 'number' && Number.isFinite((raw as any).reshareCount)
         ? (raw as any).reshareCount
         : 0,
-    rootPostId: typeof (raw as any).rootPostId === 'string' ? (raw as any).rootPostId : undefined,
-    repostOfId: typeof (raw as any).repostOfId === 'string' ? (raw as any).repostOfId : undefined,
-    originalPostId: typeof (raw as any).originalPostId === 'string' ? (raw as any).originalPostId : undefined,
+    rootPostId: raw?.rootPostId != null ? String(raw.rootPostId) : undefined,
+    repostOfId: raw?.repostOfId != null ? String(raw.repostOfId) : raw?.originalPostId != null ? String(raw.originalPostId) : undefined,
+    originalPostId: raw?.originalPostId != null ? String(raw.originalPostId) : undefined,
 
     authorAvatarUri:
       (raw as any)?.authorAvatarUri === undefined || (raw as any)?.authorAvatarUri === null
@@ -231,6 +235,7 @@ async function tryRemoteFeed(params?: {
     const res = await fetch(url, {
       method: 'GET',
       headers: {
+        ...(useAuth.getState().token ? { Authorization: 'Bearer ' + useAuth.getState().token } : {}),
         Accept: 'application/json',
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
@@ -351,7 +356,7 @@ function applyOverridesAndMerge(params: {
 
     const next: any = { ...p, id };
 
-    if (typeof likeOverrides[id] === 'number' && Number.isFinite(likeOverrides[id])) {
+    if (typeof (p as any).likedByMe !== 'boolean' && typeof likeOverrides[id] === 'number' && Number.isFinite(likeOverrides[id])) {
       next.likes = likeOverrides[id];
     }
 
@@ -498,6 +503,11 @@ function parseCreatedAtMs(p: any): number | null {
 }
 
 function looksSamePost(a: any, b: any): boolean {
+  const repostA = a?.repostOfId ?? a?.originalPostId;
+  const repostB = b?.repostOfId ?? b?.originalPostId;
+  if (!!repostA !== !!repostB) return false;
+  if (repostA && (String(repostA) !== String(repostB) || String(a?.userId ?? a?.author) !== String(b?.userId ?? b?.author))) return false;
+  if (isProbablyRemoteNumericId(a?.id) && isProbablyRemoteNumericId(b?.id)) return String(a.id) === String(b.id);
   const normalizeCompareText = (v: any) =>
     String(v ?? '')
       .trim()
@@ -732,7 +742,7 @@ function migrateLocalIdsToRemote(params: {
 function isProbablyRemoteNumericId(id: any): boolean {
   const s = String(id ?? '').trim();
   if (!s) return false;
-  return /^\d+$/.test(s);
+  return /^\d+$/.test(s) && Number(s) > 0 && Number(s) <= 2147483647;
 }
 
 async function safeJson(res: Response) {
@@ -784,25 +794,7 @@ function pickTokenFromAnyShape(v: any): string | null {
 }
 
 async function getAuthTokenFromStorage(): Promise<string | null> {
-  try {
-    const now = Date.now();
-    if (_cachedAuthToken && now - _cachedAuthTokenAt < 5000) return _cachedAuthToken;
-
-    const possibleKeys = ['auth_v2', 'auth_v1', 'auth', 'session_v1', 'session', 'token', 'auth_token'];
-
-    for (const k of possibleKeys) {
-      const obj = await storage.loadJson<any>(k);
-      const t = pickTokenFromAnyShape(obj);
-      if (t) {
-        _cachedAuthToken = t;
-        _cachedAuthTokenAt = now;
-        return t;
-      }
-    }
-  } catch (e) {
-    console.log('[Feed][Remote] auth token load failed:', e);
-  }
-  return null;
+  return useAuth.getState().token || null;
 }
 
 function pickUserIdFromAnyShape(v: any): number | null {
@@ -847,42 +839,8 @@ function pickUserIdFromAnyShape(v: any): number | null {
 }
 
 async function getAuthUserId(): Promise<number | null> {
-  try {
-    const now = Date.now();
-    if (_cachedAuthUserId && now - _cachedAuthUserIdAt < 2000) return _cachedAuthUserId;
-
-    try {
-      const st: any = useAuth.getState?.() as any;
-
-      const n1 = typeof st?.backendUserId === 'number' ? st.backendUserId : Number(st?.backendUserId);
-      if (Number.isFinite(n1) && n1 > 0) {
-        _cachedAuthUserId = n1;
-        _cachedAuthUserIdAt = now;
-        return n1;
-      }
-
-      const n2 = typeof st?.user?.id === 'number' ? st.user.id : Number(st?.user?.id);
-      if (Number.isFinite(n2) && n2 > 0) {
-        _cachedAuthUserId = n2;
-        _cachedAuthUserIdAt = now;
-        return n2;
-      }
-    } catch {}
-
-    const possibleKeys = ['auth_v2', 'auth_v1', 'auth', 'session_v1', 'session', 'user', 'me'];
-    for (const k of possibleKeys) {
-      const obj = await storage.loadJson<any>(k);
-      const id = pickUserIdFromAnyShape(obj);
-      if (id) {
-        _cachedAuthUserId = id;
-        _cachedAuthUserIdAt = now;
-        return id;
-      }
-    }
-  } catch (e) {
-    console.log('[Feed][Remote] auth userId load failed:', e);
-  }
-  return null;
+  const state = useAuth.getState();
+  return state.backendUserId || state.user?.id || null;
 }
 
 async function tryRemoteAction(params: {
@@ -899,10 +857,10 @@ async function tryRemoteAction(params: {
     console.log(`[Feed][Remote] ${label} ->`, method, url);
 
     const token = await getAuthTokenFromStorage();
-    const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
+    const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
     const uid = await getAuthUserId();
-    const userIdHeader = uid ? { 'x-user-id': String(uid) } : {};
+    const userIdHeader: Record<string, string> = uid ? { 'x-user-id': String(uid) } : {};
 
     let finalBody = body;
 
@@ -953,14 +911,14 @@ type PendingAction =
   | { type: 'delete'; postId: string; ts: number };
 
 async function loadPendingActions(): Promise<PendingAction[]> {
-  const arr = (await storage.loadJson<PendingAction[]>(STORAGE_PENDING_ACTIONS_KEY)) || [];
+  const arr = (await storage.loadJson<PendingAction[]>(feedStorageKey(STORAGE_PENDING_ACTIONS_KEY))) || [];
   return Array.isArray(arr) ? arr.filter(x => x && typeof x === 'object') : [];
 }
 
 async function savePendingActions(actions: PendingAction[]) {
   try {
     const cleaned = Array.isArray(actions) ? actions.slice(0, 250) : [];
-    await storage.saveJson(STORAGE_PENDING_ACTIONS_KEY, cleaned);
+    await storage.saveJson(feedStorageKey(STORAGE_PENDING_ACTIONS_KEY), cleaned);
   } catch {}
 }
 
@@ -1173,7 +1131,7 @@ async function flushPendingActions(): Promise<void> {
   if (commentOverrideIdsToClear.size > 0) {
     try {
       const overrides =
-        ((await storage.loadJson<Record<string, number>>(STORAGE_COMMENTCOUNTS_KEY)) || {}) as Record<string, number>;
+        ((await storage.loadJson<Record<string, number>>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {}) as Record<string, number>;
 
       let changed = false;
       for (const id of commentOverrideIdsToClear) {
@@ -1184,7 +1142,7 @@ async function flushPendingActions(): Promise<void> {
       }
 
       if (changed) {
-        await storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, overrides);
+        await storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), overrides);
       }
     } catch (e) {
       console.log('[Feed][Pending] comment override clear failed:', e);
@@ -1203,6 +1161,7 @@ function buildPostsHash(posts: Post[]): string {
         return [
           String(anyP?.id ?? ''),
           String(anyP?.postType ?? ''),
+          JSON.stringify(anyP?.chainCard || null),
           String(anyP?.praiseFriendName ?? ''),
           String(anyP?.praiseCategoryId ?? ''),
           String(anyP?.praiseMessage ?? ''),
@@ -1231,11 +1190,11 @@ async function performRemoteSync(set: any, get: any) {
     const remote = await tryRemoteFeed();
     if (!remote || remote.length === 0) return;
 
-    const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
-    const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
-    const commentOverrides = (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
-    const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
-    const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+    const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
+    const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
+    const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
+    const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
+    const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
     const normalizedRemote = remote.map(normalizePost);
 
@@ -1253,7 +1212,7 @@ async function performRemoteSync(set: any, get: any) {
     // Migration'dan sonra mevcut sayfaları koruyarak birleştir.
     const existingRemote = mergeRemoteBatchWithExisting({
       freshRemote: normalizedRemote,
-      existingPosts: get().posts,
+      existingPosts: get().posts.filter((p: any) => !(p as any).chainId),
       localPosts: migrated.localPosts,
     });
 
@@ -1271,13 +1230,13 @@ async function performRemoteSync(set: any, get: any) {
     _remoteSyncLastHash = nextHash;
 
     set({ posts: merged, hydrated: true });
-    storage.saveJson(STORAGE_KEY, merged);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
 
-    storage.saveJson(STORAGE_LIKES_KEY, migrated.likeOverrides);
-    storage.saveJson(STORAGE_RESHARES_KEY, migrated.reshareOverrides);
-    storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, migrated.commentOverrides);
-    storage.saveJson(STORAGE_LOCAL_POSTS_KEY, migrated.localPosts);
-    storage.saveJson(STORAGE_LIKED_BY_ME_KEY, migrated.likedByMe);
+    storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), migrated.likeOverrides);
+    storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), migrated.reshareOverrides);
+    storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), migrated.commentOverrides);
+    storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), migrated.localPosts);
+    storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), migrated.likedByMe);
 
     if (Array.isArray(migrated.pendingLikePostIds) && migrated.pendingLikePostIds.length > 0) {
       migrated.pendingLikePostIds.forEach(postId => {
@@ -1315,6 +1274,8 @@ function stopRemoteAutoSync() {
 }
 
 type AddTaskCardParams = {
+  serverId?: string;
+  userId?: number | null;
   taskTitle: string;
   note: string;
   author: string;
@@ -1372,14 +1333,15 @@ export const useFeed = create<FeedState>((set, get) => ({
 
   hydrate: async () => {
     try {
-      const saved = await storage.loadJson<Post[]>(STORAGE_KEY);
+      const cached = await storage.loadJson<Post[]>(feedStorageKey(STORAGE_KEY));
+      const saved = cached?.filter(p => !(p as any).chainId);
 
-      const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
-      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
-      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
-      const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
+      const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
+      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
+      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
+      const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
 
-      const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+      const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
       const remote = await tryRemoteFeed();
 
@@ -1399,7 +1361,7 @@ export const useFeed = create<FeedState>((set, get) => ({
         // Pagination için mevcut kayıtları ancak migration tamamlandıktan sonra birleştir.
         const existingRemote = mergeRemoteBatchWithExisting({
           freshRemote: normalizedRemote,
-          existingPosts: get().posts,
+          existingPosts: get().posts.filter((p: any) => !(p as any).chainId),
           localPosts: migrated.localPosts,
         });
 
@@ -1417,14 +1379,14 @@ export const useFeed = create<FeedState>((set, get) => ({
           hasMore: get().hasMore && normalizedRemote.length >= REMOTE_FEED_PAGE_SIZE,
         });
 
-        storage.saveJson(STORAGE_KEY, merged);
+        storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
 
-        storage.saveJson(STORAGE_LIKES_KEY, migrated.likeOverrides);
-        storage.saveJson(STORAGE_RESHARES_KEY, migrated.reshareOverrides);
-        storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, migrated.commentOverrides);
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, migrated.localPosts);
+        storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), migrated.likeOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), migrated.reshareOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), migrated.commentOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), migrated.localPosts);
 
-        storage.saveJson(STORAGE_LIKED_BY_ME_KEY, migrated.likedByMe);
+        storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), migrated.likedByMe);
 
     if (Array.isArray(migrated.pendingLikePostIds) && migrated.pendingLikePostIds.length > 0) {
       migrated.pendingLikePostIds.forEach(postId => {
@@ -1449,14 +1411,14 @@ export const useFeed = create<FeedState>((set, get) => ({
         });
 
         set({ posts: merged, hydrated: true });
-        storage.saveJson(STORAGE_KEY, merged);
+        storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
 
-        storage.saveJson(STORAGE_LIKES_KEY, likeOverrides);
-        storage.saveJson(STORAGE_RESHARES_KEY, reshareOverrides);
-        storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, commentOverrides);
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, localPosts);
+        storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), likeOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), reshareOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), commentOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), localPosts);
 
-        storage.saveJson(STORAGE_LIKED_BY_ME_KEY, likedByMe);
+        storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), likedByMe);
 
         startRemoteAutoSync(set, get);
       } else {
@@ -1471,25 +1433,25 @@ export const useFeed = create<FeedState>((set, get) => ({
         });
 
         set({ posts: merged, hydrated: true });
-        storage.saveJson(STORAGE_KEY, merged);
+        storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
 
-        storage.saveJson(STORAGE_LIKES_KEY, likeOverrides);
-        storage.saveJson(STORAGE_RESHARES_KEY, reshareOverrides);
-        storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, commentOverrides);
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, localPosts);
+        storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), likeOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), reshareOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), commentOverrides);
+        storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), localPosts);
 
-        storage.saveJson(STORAGE_LIKED_BY_ME_KEY, likedByMe);
+        storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), likedByMe);
 
         startRemoteAutoSync(set, get);
       }
     } catch (e) {
       console.log('[Feed] hydrate failed, INITIAL_FEED fallback:', e);
 
-      const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
-      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
-      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
-      const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
-      const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+      const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
+      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
+      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
+      const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
+      const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
       const normalizedInitial = INITIAL_FEED.map(normalizePost);
 
@@ -1503,12 +1465,12 @@ export const useFeed = create<FeedState>((set, get) => ({
 
       set({ posts: merged as any, hydrated: true });
 
-      storage.saveJson(STORAGE_KEY, merged as any);
-      storage.saveJson(STORAGE_LIKES_KEY, likeOverrides);
-      storage.saveJson(STORAGE_RESHARES_KEY, reshareOverrides);
-      storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, commentOverrides);
-      storage.saveJson(STORAGE_LOCAL_POSTS_KEY, localPosts);
-      storage.saveJson(STORAGE_LIKED_BY_ME_KEY, likedByMe);
+      storage.saveJson(feedStorageKey(STORAGE_KEY), (merged as any).filter((p: any) => !p.chainId));
+      storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), likeOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), reshareOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), commentOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), localPosts);
+      storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), likedByMe);
 
       startRemoteAutoSync(set, get);
     }
@@ -1520,7 +1482,7 @@ export const useFeed = create<FeedState>((set, get) => ({
     if (get().loadingMore || !get().hasMore) return;
 
     const currentPosts = Array.isArray(get().posts) ? get().posts : [];
-    const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
+    const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
 
     const currentRemote = mergeRemoteBatchWithExisting({
       freshRemote: [],
@@ -1549,10 +1511,10 @@ export const useFeed = create<FeedState>((set, get) => ({
         return;
       }
 
-      const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
-      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
-      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
-      const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+      const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
+      const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
+      const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
+      const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
       // Eski sayfalardaki bir local/temp kartın gerçek server karşılığı bu sayfada geldiyse
       // onu da önce gerçek ID'ye taşı.
@@ -1587,12 +1549,12 @@ export const useFeed = create<FeedState>((set, get) => ({
         hasMore: normalizedRemote.length >= REMOTE_FEED_PAGE_SIZE,
       });
 
-      storage.saveJson(STORAGE_KEY, merged);
-      storage.saveJson(STORAGE_LIKES_KEY, migrated.likeOverrides);
-      storage.saveJson(STORAGE_RESHARES_KEY, migrated.reshareOverrides);
-      storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, migrated.commentOverrides);
-      storage.saveJson(STORAGE_LOCAL_POSTS_KEY, migrated.localPosts);
-      storage.saveJson(STORAGE_LIKED_BY_ME_KEY, migrated.likedByMe);
+      storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
+      storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), migrated.likeOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), migrated.reshareOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), migrated.commentOverrides);
+      storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), migrated.localPosts);
+      storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), migrated.likedByMe);
 
       if (Array.isArray(migrated.pendingLikePostIds) && migrated.pendingLikePostIds.length > 0) {
         migrated.pendingLikePostIds.forEach(postId => {
@@ -1611,7 +1573,7 @@ export const useFeed = create<FeedState>((set, get) => ({
 
     (async () => {
       try {
-        const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+        const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
         if (likedByMe[pid]) {
           console.log('[Feed] like SKIP (already liked):', pid);
           return;
@@ -1626,18 +1588,18 @@ export const useFeed = create<FeedState>((set, get) => ({
         const next = prevPosts.map(p => (p.id === pid ? { ...p, likes: nextLikes } : p));
         set({ posts: next });
 
-        storage.saveJson(STORAGE_KEY, next);
+        storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
         try {
-          const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
+          const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
           likeOverrides[pid] = nextLikes;
-          storage.saveJson(STORAGE_LIKES_KEY, likeOverrides);
+          storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), likeOverrides);
         } catch (e) {
           console.log('[Feed] like override save failed:', e);
         }
 
         likedByMe[pid] = true;
-        storage.saveJson(STORAGE_LIKED_BY_ME_KEY, likedByMe);
+        storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), likedByMe);
 
         try {
           if (!isProbablyRemoteNumericId(pid)) {
@@ -1686,13 +1648,13 @@ export const useFeed = create<FeedState>((set, get) => ({
 
       const next = prev.map(p => (String(p.id) === pid ? { ...p, commentCount: nextCount } : p));
       set({ posts: next });
-      storage.saveJson(STORAGE_KEY, next);
+      storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
       (async () => {
         try {
-          const commentOverrides = (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
+          const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
           commentOverrides[pid] = nextCount;
-          storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, commentOverrides);
+          storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), commentOverrides);
         } catch {}
       })();
     } catch {}
@@ -1749,15 +1711,15 @@ export const useFeed = create<FeedState>((set, get) => ({
 
   clearAll: () => {
     set({ posts: [], hasMore: true, loadingMore: false });
-    storage.saveJson(STORAGE_KEY, []);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), []);
 
-    storage.saveJson(STORAGE_LIKES_KEY, {});
-    storage.saveJson(STORAGE_RESHARES_KEY, {});
-    storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, {});
-    storage.saveJson(STORAGE_LOCAL_POSTS_KEY, []);
+    storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), {});
+    storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), {});
+    storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), {});
+    storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), []);
 
-    storage.saveJson(STORAGE_LIKED_BY_ME_KEY, {});
-    storage.saveJson(STORAGE_PENDING_ACTIONS_KEY, []);
+    storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), {});
+    storage.saveJson(feedStorageKey(STORAGE_PENDING_ACTIONS_KEY), []);
 
     stopRemoteAutoSync();
   },
@@ -1767,6 +1729,8 @@ export const useFeed = create<FeedState>((set, get) => ({
       taskTitle,
       note,
       author,
+      serverId,
+      userId: ownerUserId,
       shareTargets,
       videoUri,
       imageUris,
@@ -1784,7 +1748,8 @@ export const useFeed = create<FeedState>((set, get) => ({
     });
 
     const newPost = {
-      id: String(Date.now()),
+      id: serverId || String(Date.now()),
+      userId: ownerUserId,
       clientCreatedAt: Date.now(),
       title,
       body: '',
@@ -1824,11 +1789,11 @@ export const useFeed = create<FeedState>((set, get) => ({
 
     const next = [normalizedNewPost, ...withoutDuplicate];
     set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
     (async () => {
       try {
-        const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
+        const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
 
         const cleanedLocalPosts = localPosts.filter(p => {
           const sameId = String((p as any).id) === String((normalizedNewPost as any).id);
@@ -1838,7 +1803,7 @@ export const useFeed = create<FeedState>((set, get) => ({
 
         const nextLocalPosts = [normalizedNewPost, ...cleanedLocalPosts];
 
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, nextLocalPosts);
+        storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), nextLocalPosts);
       } catch (e) {
         console.log('[Feed] localPosts save (task/free/praise) failed:', e);
       }
@@ -1851,37 +1816,37 @@ export const useFeed = create<FeedState>((set, get) => ({
     const prev = get().posts;
     const next = prev.filter(p => p.id !== pid);
     set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
     (async () => {
       try {
-        const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
+        const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
         const filteredLocal = localPosts.filter(p => String((p as any).id) !== pid);
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, filteredLocal);
+        storage.saveJson(feedStorageKey(STORAGE_LOCAL_POSTS_KEY), filteredLocal);
 
-        const likeOverrides = (await storage.loadJson<LikeOverrides>(STORAGE_LIKES_KEY)) || {};
+        const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
         if (likeOverrides[pid] !== undefined) {
           delete likeOverrides[pid];
-          storage.saveJson(STORAGE_LIKES_KEY, likeOverrides);
+          storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), likeOverrides);
         }
 
-        const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
+        const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
         if (reshareOverrides[pid] !== undefined) {
           delete reshareOverrides[pid];
-          storage.saveJson(STORAGE_RESHARES_KEY, reshareOverrides);
+          storage.saveJson(feedStorageKey(STORAGE_RESHARES_KEY), reshareOverrides);
         }
 
         const commentOverrides =
-          (await storage.loadJson<CommentCountOverrides>(STORAGE_COMMENTCOUNTS_KEY)) || {};
+          (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
         if (commentOverrides[pid] !== undefined) {
           delete commentOverrides[pid];
-          storage.saveJson(STORAGE_COMMENTCOUNTS_KEY, commentOverrides);
+          storage.saveJson(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY), commentOverrides);
         }
 
-        const likedByMe = (await storage.loadJson<LikedByMe>(STORAGE_LIKED_BY_ME_KEY)) || {};
+        const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
         if (likedByMe[pid]) {
           delete likedByMe[pid];
-          storage.saveJson(STORAGE_LIKED_BY_ME_KEY, likedByMe);
+          storage.saveJson(feedStorageKey(STORAGE_LIKED_BY_ME_KEY), likedByMe);
         }
       } catch (e) {
         console.log('[Feed] local cleanup failed:', e);
@@ -1920,7 +1885,7 @@ export const useFeed = create<FeedState>((set, get) => ({
     const pid = String(id);
     const next = get().posts.map(p => (p.id === pid ? { ...p, archived: true } : p));
     set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
     (async () => {
       try {
@@ -1972,7 +1937,7 @@ export const useFeed = create<FeedState>((set, get) => ({
     });
 
     set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
   },
 
   markPostShared: (id: string, targets: string[]) => {
@@ -1983,7 +1948,7 @@ export const useFeed = create<FeedState>((set, get) => ({
 
     const next = get().posts.map(p => (p.id === pid ? { ...p, lastSharedAt: now, lastSharedTargets: safeTargets } : p));
     set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
+    storage.saveJson(feedStorageKey(STORAGE_KEY), (next).filter((p: any) => !p.chainId));
 
     (async () => {
       try {
@@ -2048,105 +2013,14 @@ export const useFeed = create<FeedState>((set, get) => ({
   },
 
   repostPost: (id: string) => {
-    const pid = String(id);
-    const { posts } = get();
-    const original = posts.find(p => p.id === pid);
+    const original = get().posts.find(p => String(p.id) === String(id));
     if (!original) return;
-
-    const base: any = original;
-    const rootPostId: string = base.rootPostId || original.id;
-    const now = Date.now();
-    const clonedId = String(now);
-
-    const updatedOriginal = {
-      ...original,
-      reshareCount: (base.reshareCount ?? 0) + 1,
-      rootPostId,
-      originalPostId: base.originalPostId || rootPostId,
-      authorAvatarUri: (base as any)?.authorAvatarUri ?? null,
-      imageUris: normalizeUriArray((base as any)?.imageUris),
-    } as any as Post;
-
-    const cloned = normalizePost({
-      ...original,
-      id: clonedId,
-      clientCreatedAt: Date.now(),
-      time: 'az önce',
-      reshareCount: 0,
-      repostOfId: original.id,
-      rootPostId,
-      originalPostId: rootPostId,
-      authorAvatarUri: (base as any)?.authorAvatarUri ?? null,
-      imageUris: normalizeUriArray((base as any)?.imageUris),
-    } as any) as any as Post;
-
-    const next = [cloned, ...posts.map(p => (p.id === original.id ? updatedOriginal : p))];
-
-    set({ posts: next });
-    storage.saveJson(STORAGE_KEY, next);
-
-    (async () => {
-      try {
-        const localPosts = (await storage.loadJson<Post[]>(STORAGE_LOCAL_POSTS_KEY)) || [];
-        const normalizedCloned = normalizePost(cloned as any);
-
-        const exists = localPosts.some(p => String((p as any).id) === String((normalizedCloned as any).id));
-        const nextLocalPosts = exists ? localPosts : [normalizedCloned, ...localPosts];
-
-        storage.saveJson(STORAGE_LOCAL_POSTS_KEY, nextLocalPosts);
-
-        const reshareOverrides = (await storage.loadJson<ReshareOverrides>(STORAGE_RESHARES_KEY)) || {};
-        reshareOverrides[String(original.id)] = Number((updatedOriginal as any).reshareCount) || 0;
-        storage.saveJson(STORAGE_RESHARES_KEY, reshareOverrides);
-      } catch (e) {
-        console.log('[Feed] repost persistence failed:', e);
-      }
+    const root = String((original as any).originalPostId || original.id);
+    if (!isProbablyRemoteNumericId(root)) return;
+    void (async () => {
+      const result = await tryRemoteAction({ label: 'repost', method: 'POST', path: '/feed/' + root + '/repost' });
+      if (!result.ok) await enqueuePendingAction({ type: 'repost', postId: root, ts: Date.now() });
+      else await performRemoteSync(set, get);
     })();
-
-    (async () => {
-      try {
-        const originalId = String((original as any)?.id ?? '');
-        if (!isProbablyRemoteNumericId(originalId)) {
-          console.log('[Feed][Remote] repost SKIP (local/temp original id):', originalId);
-          return;
-        }
-
-        const r1 = await tryRemoteAction({
-          label: 'repost',
-          method: 'POST',
-          path: `/feed/${encodeURIComponent(originalId)}/repost`,
-        });
-        if (r1.ok) {
-          performRemoteSync(set, get);
-          return;
-        }
-
-        const r2 = await tryRemoteAction({
-          label: 'repost(fallback)',
-          method: 'POST',
-          path: `/feed/${encodeURIComponent(originalId)}/reshare`,
-        });
-        if (r2.ok) {
-          performRemoteSync(set, get);
-          return;
-        }
-
-        const r3 = await tryRemoteAction({
-          label: 'repost(fallback2)',
-          method: 'PATCH',
-          path: `/feed/${encodeURIComponent(originalId)}`,
-          body: { reshareCount: (base.reshareCount ?? 0) + 1 },
-        });
-        if (r3.ok) {
-          performRemoteSync(set, get);
-          return;
-        }
-
-        await enqueuePendingAction({ type: 'repost', postId: originalId, ts: Date.now() });
-      } catch (e) {
-        console.log('[Feed] remote repost error:', e);
-        await enqueuePendingAction({ type: 'repost', postId: String((original as any)?.id ?? ''), ts: Date.now() });
-      }
-    })();
-  },
+  }
 }));

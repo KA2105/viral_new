@@ -12,18 +12,44 @@
     "loading": "Yükleniyor...",
     "warning": "Uyarı",
     "error": "Hata",
-    "success": "Başarılı"
+    "success": "Başarılı",
+    "retry": "Tekrar dene",
+    "share": "Paylaşım",
+    "required": "Zorunlu alanları doldur."
   },
   "onboarding": {
     "language": {
       "title": "Dil Seç",
       "subtitle": "Devam etmek için dilini seç",
-      "hint": "Dili daha sonra Profil ekranından değiştirebilirsin."
+      "hint": "Dili daha sonra Profil ekranından değiştirebilirsin.",
+      "error": "Dil değiştirilemedi. Tekrar dene."
     },
     "buttons": {
       "skip": "Atla",
       "next": "İleri",
       "start": "Başla"
+    },
+    "slides": {
+      "1": {
+        "title": "Görevlerle ilerle",
+        "body": "Görev oluştur veya iste. Tamamla, ilerlemeni paylaş."
+      },
+      "2": {
+        "title": "Fotoğraf ve video paylaş",
+        "body": "Anlarını + ile paylaş. Ücretsiz: 5 fotoğraf ve 30 saniye. Pro: 20 fotoğraf ve 5 dakika."
+      },
+      "3": {
+        "title": "Bağlan ve paylaş",
+        "body": "Dış hesaplarını bağla, paylaşımı seçtiğin uygulamada tamamla."
+      },
+      "4": {
+        "title": "Sen başlat, Viral olsun",
+        "body": "Zincirleri keşfet, ücretsiz katıl. Pro ile zincir başlatıp katılımcı hedefi belirle."
+      },
+      "5": {
+        "title": "Akışın, senin seçimin",
+        "body": "Algoritmasız, kronolojik akış. Focus'ta takip edeceğin kişileri sen seç."
+      }
     }
   },
   "profile": {
@@ -61,7 +87,9 @@
       "saveSuccess": "Profil bilgileriniz güncellendi.",
       "savedLocalButBackendFailed": "Profil kaydedildi fakat sunucuya yazılamadı.",
       "passwordChangeFailed": "Şifre güncellenemedi.",
-      "passwordChangeSuccess": "Şifren güncellendi."
+      "passwordChangeSuccess": "Şifren güncellendi.",
+      "invalidHandle": "Kullanıcı adı: 3–24 harf, rakam, alt çizgi veya nokta.",
+      "codeSendFailed": "Kod gönderilemedi. Tekrar dene."
     },
     "verify": {
       "sectionTitle": "Telefon doğrulama",
@@ -179,8 +207,8 @@
     "screenTitleTask": "Görev kartı oluştur",
     "screenTitleFree": "Paylaşım kartı oluştur",
     "mode": {
-      "task": "Görev paylaşımı",
-      "free": "Serbest paylaşım",
+      "task": "Görev",
+      "free": "Serbest",
       "taskDescription": "Tamamladığın görevlerden birini seçip kart olarak paylaşabilirsin.",
       "freeDescription": "Şu anda görev seçmeden serbest bir paylaşım kartı oluşturuyorsun.",
       "toggleHideTasks": "Gizle",
@@ -211,7 +239,10 @@
       "proInfoTitle": "Viral Pro",
       "proInfoBody": "Şu anda Pro özelliklerinin planlama aşamasındasın. Yayına yaklaştıkça Pro sürümünü ve uzun video desteğini detaylandıracaksın. 🚀",
       "pickErrorTitle": "Video seçilemedi",
-      "pickErrorBody": "Video seçilirken bir hata oluştu. Lütfen tekrar dene."
+      "pickErrorBody": "Video seçilirken bir hata oluştu. Lütfen tekrar dene.",
+      "uploadFailedTitle": "Video yüklenemedi",
+      "uploadFailedBody": "Bağlantını kontrol edip tekrar dene. Videon korunuyor.",
+      "dynamicLimitBody": "Bu hesap en fazla {{limit}} video destekler."
     },
     "share": {
       "plannedLabel": "Planlı paylaşım",
@@ -234,7 +265,8 @@
       "plannedLabel": "Planlı paylaşım:",
       "videoLabel": "📹 Video: {{label}}",
       "videoFallback": "seçilen video",
-      "noTaskSelected": "Görev seçilmedi"
+      "noTaskSelected": "Görev seçilmedi",
+      "imagesLabel": "{{count}} fotoğraf eklendi"
     },
     "submit": {
       "creating": "Oluşturuluyor...",
@@ -247,6 +279,54 @@
       "successTitle": "Başarılı",
       "successTaskBody": "Görev kartı akışta paylaşıldı.",
       "successFreeBody": "Serbest paylaşım kartın akışa eklendi."
+    },
+    "images": {
+      "label": "Fotoğraflar",
+      "hint": "En fazla {{count}} fotoğraf seçebilirsin.",
+      "change": "Fotoğrafları değiştir",
+      "pick": "Fotoğraf seç",
+      "notSelected": "Fotoğraf seçilmedi",
+      "selectedCount_one": "{{count}} fotoğraf seçildi",
+      "selectedCount_other": "{{count}} fotoğraf seçildi",
+      "clearAll": "Tümünü temizle",
+      "uploadFailedTitle": "Fotoğraflar yüklenemedi",
+      "uploadFailedBody": "Bağlantını kontrol edip tekrar dene. Fotoğrafların korunuyor.",
+      "pickErrorTitle": "Fotoğraf seçilemedi",
+      "pickErrorBody": "Fotoğraflarını yeniden seçmeyi dene.",
+      "selectedCount": "{{count}} fotoğraf seçildi"
+    },
+    "praise": {
+      "tab": "Övgü",
+      "missingFriendTitle": "Arkadaş seç",
+      "missingFriendBody": "Arkadaşının adını veya kullanıcı adını gir.",
+      "missingMessageTitle": "Mesaj ekle",
+      "missingMessageBody": "Kısa bir övgü mesajı yaz.",
+      "successBody": "Övgün akışa eklendi.",
+      "screenTitle": "Övgü paylaş",
+      "description": "Arkadaşını takdir eden kısa bir mesaj yaz.",
+      "friendFallback": "arkadaşın",
+      "friendLabel": "Arkadaş",
+      "friendPlaceholder": "Arkadaş adı veya kullanıcı adı",
+      "categoryLabel": "Kategori",
+      "messageLabel": "Kısa mesaj",
+      "messagePlaceholder": "Örnek: Enerjin bugün herkese iyi geldi.",
+      "submit": "Övgü paylaş",
+      "badge": "Övgü",
+      "previewEmptyMessage": "Övgü mesajın burada görünecek.",
+      "previewFriendHint": "Seçtiğin arkadaşına bildirim gönderilir.",
+      "categories": {
+        "kindness": "İyilik",
+        "success": "Başarı",
+        "support": "Destek",
+        "energy": "Enerji",
+        "creativity": "Yaratıcılık",
+        "leadership": "Liderlik"
+      },
+      "successTitle": "Başarılı",
+      "previewMessageLabel": "Kısa mesaj",
+      "categoryFallback": "Övgü",
+      "feedTitle": "{{friend}} için övgü",
+      "previewTitle": "{{friend}} için övgü"
     }
   },
   "tasks": {
@@ -505,7 +585,12 @@
     "infoTitle": "Dış hesaplarda paylaşım hakkında",
     "infoBody": "Viral’de oluşturduğun kartları, bağladığın hesaplarda da paylaşabilmen için alt tarafta bir özet görüyorsun. Bu sürümde paylaşım adımı bilgi amaçlıdır; gerçek paylaşım için ilgili uygulamayı açman gerekir.",
     "shareAllTitle": "Tüm hesaplarda paylaş",
-    "shareAllBody": "Bağlı hesapların üzerinde bir paylaşım yaptığını varsayıyoruz. Bu sürümde paylaşım simülasyon olarak işleniyor."
+    "shareAllBody": "Bağlı hesapların üzerinde bir paylaşım yaptığını varsayıyoruz. Bu sürümde paylaşım simülasyon olarak işleniyor.",
+    "instagramQuestion": "Instagram'da nerede paylaşmak istersin?",
+    "instagramStory": "Hikâye",
+    "instagramFeed": "Gönderi",
+    "instagramDirect": "Mesaj",
+    "nativeShareNote": "Seçtiğin uygulamada paylaşımı tamamla."
   },
   "share": {
     "requireAccounts": {
@@ -523,7 +608,8 @@
     "tasks": "Görevler",
     "profile": "Profil",
     "logout": "Çıkış",
-    "messages": "Mesajlar"
+    "messages": "Mesajlar",
+    "notifications": "Bildirimler"
   },
   "feed": {
     "guestName": "misafir",
@@ -548,13 +634,19 @@
     },
     "post": {
       "genericTitle": "Paylaşım",
-      "genericName": "Gönderi"
+      "genericName": "Gönderi",
+      "showLess": "Daha az göster",
+      "readMore": "Devamını oku"
     },
     "badges": {
       "taskCard": "Görev kartı"
     },
     "external": {
-      "badge": "Dış paylaşım"
+      "badge": "Dış paylaşım",
+      "videoTitle": "Paylaşılan video",
+      "imagesTitle": "Paylaşılan fotoğraflar",
+      "linkTitle": "Paylaşılan bağlantı",
+      "genericTitle": "Dış paylaşım"
     },
     "labels": {
       "descriptionPrefix": "Açıklama:"
@@ -577,12 +669,16 @@
       "noAccountsTitle": "Önce hesaplarını bağlamalısın",
       "noAccountsBody": "Dış platformlarda paylaşmak için önce hesaplarını bağlamalısın.",
       "goProfileTitle": "Hesaplarını bağla",
-      "goProfileBody": "Profil ekranındaki “Hesaplarımı Bağla” bölümünden dış hesaplarını ekleyebilirsin."
+      "goProfileBody": "Profil ekranındaki “Hesaplarımı Bağla” bölümünden dış hesaplarını ekleyebilirsin.",
+      "successMessage": "Paylaşımını {{platform}} üzerinde tamamla.",
+      "successTitle": "Başarılı"
     },
     "video": {
       "info": "📹 Bu kartla birlikte bir video planlandı.",
       "watch": "Videoyu izle",
-      "sheetTitlePrefix": "Videolu kart:"
+      "sheetTitlePrefix": "Videolu kart:",
+      "missing": "Bu gönderide geçerli video yok.",
+      "closeInline": "Videoyu kapat"
     },
     "comments": {
       "offLabel": "Yorumlar kapalı",
@@ -614,7 +710,9 @@
       "close": "Kapat",
       "addedComment": "“{{title}}” adlı gönderiye bir yorum ekledin.",
       "reported": "“{{title}}” gönderisini şikayet ettin.",
-      "blocked": "{{author}} kullanıcısını engelledin."
+      "blocked": "{{author}} kullanıcısını engelledin.",
+      "generic": "Yeni bir bildirimin var.",
+      "shared": "{{platform}} üzerinde paylaşıldı."
     },
     "freeVideo": {
       "title": "Video",
@@ -628,7 +726,9 @@
       "delete": "Kartı sil",
       "noPermission": "Bu kart sana ait değil. Silemezsin.",
       "report": "Şikayet Et",
-      "blockUser": "Kullanıcıyı Engelle"
+      "blockUser": "Kullanıcıyı Engelle",
+      "openComments": "Yorumları aç",
+      "closeComments": "Yorumları kapat"
     },
     "time": {
       "justNow": "az önce",
@@ -675,7 +775,27 @@
       "emptyDate": "Bu tarihte gösterilecek gönderi yok.",
       "empty": "Gösterilecek gönderi yok.",
       "loadingOlder": "Eski gönderiler yükleniyor..."
-    }
+    },
+    "likes": {
+      "title": "Beğenenler",
+      "loading": "Beğenenler yükleniyor…",
+      "detailNotAvailable": "Sayı görünüyor, ancak kullanıcı listesi henüz gelmiyor.",
+      "empty": "Henüz beğeni yok.",
+      "userFallback": "Kullanıcı"
+    },
+    "repost": {
+      "notAvailableMsg": "Dış kaynaklı gönderiler burada yeniden paylaşılamaz.",
+      "notAvailableTitle": "Paylaşım"
+    },
+    "errors": {
+      "loadFailed": "Akış yüklenemedi. Tekrar dene."
+    },
+    "praise": {
+      "title": "{{friend}} için övgü",
+      "titleFallback": "Övgü paylaşımı",
+      "badge": "Övgü"
+    },
+    "reposted": "Yeniden paylaştı"
   },
   "common__dup": {
     "warning": "Uyarı",
@@ -691,11 +811,16 @@
   "auth": {
     "switch": {
       "title": "Kullanıcı değiştir",
-      "body": "Alanlar temizlenecek. Giriş için e-posta/telefon + şifre gerekir."
+      "body": "Alanlar temizlenecek. Giriş için e-posta/telefon + şifre gerekir.",
+      "confirmTitle": "Kullanıcı değiştir",
+      "confirmBody": "Alanlar temizlenecek. Giriş için e-posta/telefon + şifre gerekir.",
+      "confirmNo": "Vazgeç",
+      "confirmYes": "Devam"
     },
     "welcome": {
       "title": "Hoş geldin 👋",
-      "subtitle": "Gerçek kullanıcılar için kayıt formu."
+      "subtitle": "Gerçek kullanıcılar için kayıt formu.",
+      "secondary": "Kayıt Ol"
     },
     "login": {
       "title": "Giriş Yap",
@@ -708,7 +833,12 @@
       "newHere": "Yeni kullanıcı mısın? Kayıt Ol",
       "haveAccount": "Zaten hesabın var mı? Giriş Yap",
       "switchUser": "Kullanıcı değiştir",
-      "backToLogin": "← Giriş ekranına dön"
+      "backToLogin": "← Giriş ekranına dön",
+      "identifierLabel": "E-posta / telefon / kullanıcı adı",
+      "identifierRequired": "E-posta veya telefonunu gir.",
+      "passwordRequired": "Şifreni gir.",
+      "failed": "Giriş yapılamadı. Bilgilerini kontrol et.",
+      "passwordLabel": "Şifre"
     },
     "register": {
       "subtitle": "Gerçek kullanıcılar için kayıt formu.",
@@ -725,7 +855,14 @@
       "passwordHint": "Şifre en az 8 karakter olmalı; büyük/küçük harf, rakam ve işaret içermeli.",
       "submit": "Kayıt Ol",
       "haveAccount": "Zaten hesabın var mı? Giriş Yap",
-      "cta": "Zaten hesabın var mı? Giriş Yap"
+      "cta": "Zaten hesabın var mı? Giriş Yap",
+      "requiredFields": "Ad ve e-posta zorunludur.",
+      "failed": "Hesap oluşturulamadı. Tekrar dene.",
+      "welcomeBody": "Hesabın oluşturuldu.",
+      "passwordRequired": "Şifre ve tekrarı zorunludur.",
+      "passwordMismatch": "Şifre ve tekrarı aynı olmalıdır.",
+      "welcomeTitle": "Hoş geldin 👋",
+      "failedTryAgain": "Hesap oluşturulamadı. Tekrar dene."
     },
     "forgot": {
       "title": "Şifremi Unuttum",
@@ -742,7 +879,23 @@
       "newPasswordPlaceholder": "Yeni şifre",
       "newPasswordConfirmPlaceholder": "Yeni şifre (tekrar)",
       "updateButton": "Şifreyi Güncelle",
-      "backToLogin": "← Giriş ekranına dön"
+      "backToLogin": "← Giriş ekranına dön",
+      "emailRequired": "Kayıtlı e-postanı gir.",
+      "phoneRequired": "Kayıtlı telefon numaranı gir.",
+      "codeSentBody": "Doğrulama kodu gönderildi.",
+      "codeFailed": "Kod gönderilemedi. Tekrar dene.",
+      "codeMustBe6": "Kod 6 haneli olmalı.",
+      "passwordMin8": "Şifre en az 8 karakter olmalı.",
+      "updatedBody": "Şifren güncellendi. Yeni şifrenle giriş yap.",
+      "codeSentTitle": "Doğrulama kodu gönderildi",
+      "codeRequired": "Lütfen doğrulama kodunu gir.",
+      "newPasswordRequired": "Şifre ve tekrarı zorunludur.",
+      "newPasswordMismatch": "Şifre ve tekrarı aynı olmalıdır.",
+      "updateFailed": "Şifre güncellenemedi.",
+      "phonePlaceholder": "5x xx xx xx"
+    },
+    "errors": {
+      "unknown": "Bir sorun oluştu."
     }
   },
   "focusNetwork": {
@@ -820,7 +973,9 @@
     "net": {
       "invalidBaseUrl": "API_BASE_URL geçersiz görünüyor.",
       "onlineFetchError": "Focus Ağı online fetch hata"
-    }
+    },
+    "loading": "Yükleniyor...",
+    "friend": "Arkadaş"
   },
   "messages": {
     "title": "Mesajlar",
@@ -837,5 +992,230 @@
       "chat": "Sohbet yüklenemedi.",
       "send": "Mesaj gönderilemedi."
     }
+  },
+  "pro": {
+    "uploadVideoLimit": "Video sınırı: {{limit}}.",
+    "unlimited": "Sınırsız",
+    "chronological": "Herkes için kronolojik akış.",
+    "benefits": "5 dakika video · 20 fotoğraf · Kapak · V rozeti · Reklamsız · Zincir başlatma",
+    "storeUnavailable": "Abonelikler henüz kullanılamıyor.",
+    "actionFailed": "İşlem tamamlanamadı. Tekrar dene.",
+    "giftActive": "Hediye üyelik aktif",
+    "lifetime": "Süresiz",
+    "renewal": "Ücretli üyelik bitişi",
+    "monthly": "Aylık abonelik",
+    "yearly": "Yıllık abonelik",
+    "termsLink": "Kullanım koşulları",
+    "privacyLink": "Gizlilik politikası",
+    "terms": "Mağaza hesabından iptal edilmezse otomatik yenilenir. Ödeme öncesinde nihai yerel fiyat ve süre mağazada gösterilir. Ücretsiz deneme yoktur.",
+    "restore": "Satın alımları geri yükle",
+    "manage": "Aboneliği yönet",
+    "cover": "Profil kapağı seç",
+    "removeCover": "Kapağı kaldır",
+    "gift": "Pro üyelik hediye et",
+    "userId": "Alıcı kullanıcı ID",
+    "days": "gün",
+    "customDate": "Bitiş tarihi seç",
+    "grant": "Pro ver",
+    "revoke": "Pro hediyesini geri al",
+    "giftSaved": "Hediye güncellendi. Ücretli abonelik değişmedi.",
+    "photoLimit": "En fazla {{count}} fotoğraf paylaşabilirsin.",
+    "postFailed": "Paylaşılamadı. İçeriğin formda duruyor. Tekrar dene."
+  },
+  "chains": {
+    "title": "Sen başlat, Viral olsun",
+    "subtitle": "Katılmak ücretsiz. Başlatmak Pro. Kişi başına üç davet.",
+    "invite": "Davet bağlantısını yapıştır",
+    "joinInvite": "Davetle katıl",
+    "start": "Zincir başlat",
+    "name": "Zincirin adı",
+    "description": "Katılımcılar ne yapacak?",
+    "endDate": "Bitiş tarihi YYYY-AA-GG (isteğe bağlı)",
+    "private": "Yalnızca davetle",
+    "proRequired": "Katılmak ücretsiz. Başlatmak için Pro gerekir.",
+    "refresh": "Zincirleri yenile",
+    "archived": "Arşivlenmiş",
+    "remaining": "Kalan davet",
+    "members": "katılımcı",
+    "join": "Katıl",
+    "share": "Davet paylaş",
+    "archive": "Zinciri arşivle",
+    "failed": "Zincirler yüklenemedi veya güncellenemedi. Tekrar dene.",
+    "errors": {
+      "active-chain-exists": "Zaten aktif bir zincirin var.",
+      "chain-cooldown": "Önceki başlangıçtan sonra 7 gün beklemelisin.",
+      "invite-limit": "Üç davet de kullanılmış.",
+      "invite-required": "Geçerli bir davet gerekiyor.",
+      "pro-required": "Zincir başlatmak için Pro gerekir.",
+      "chain-not-available": "Bu zincir artık katılıma açık değil.",
+      "invalid-chain": "Adı, hedefi ve tarihleri kontrol et.",
+      "retry-request": "Başka bir değişiklik yapıldı. Tekrar dene.",
+      "rules-required": "Kuralları kabul ediyorum ve bu zincirin içeriğinin sorumluluğunu üstleniyorum.",
+      "proof-required": "Ne yaptığını anlat (yazılı kanıt için en az 10 karakter).",
+      "invalid-chain-media": "Medya yüklenemedi. Biçimi, üyelik sınırını ve bağlantını kontrol et.",
+      "chain-media-limit": "Medya yüklenemedi. Biçimi, üyelik sınırını ve bağlantını kontrol et."
+    },
+    "nav": "Zincirler",
+    "target": "Katılımcı hedefi (2–1.000.000)",
+    "targetHint": "Başlatan dahil toplam kişi sayısı. Hedefe ulaşan zincir başarılı sayılır.",
+    "explore": "Zincirleri keşfet",
+    "search": "Zincir ara",
+    "filters": "Filtreler",
+    "active": "Aktif",
+    "successful": "Başarılı",
+    "joined": "Katıldıklarım",
+    "all": "Tümü",
+    "sortLabel": "Sıralama",
+    "sort": {
+      "newest": "En yeni",
+      "oldest": "En eski",
+      "members": "En çok katılımcı"
+    },
+    "since": "Başlangıç YYYY-AA-GG",
+    "until": "Bitiş YYYY-AA-GG",
+    "minMembers": "En az katılımcı",
+    "resetFilters": "Filtreleri sıfırla",
+    "memberCount": "{{count}} katılımcı",
+    "progress": "{{current}} / {{target}} kişi",
+    "empty": "Bu filtrelere uygun zincir yok.",
+    "loadMore": "Daha fazla yükle",
+    "filterError": "Filtreleri ve bağlantıyı kontrol edip tekrar dene.",
+    "joinFailed": "Katılınamadı. Zincir kapanmış olabilir.",
+    "badges": {
+      "10": "Kıvılcım",
+      "50": "Ateşleyici",
+      "100": "Zincir Ustası",
+      "500": "Viral Öncüsü",
+      "1000": "Viral Elçisi",
+      "10000": "Viral Efsanesi",
+      "100000": "Viral Fenomeni",
+      "1000000": "Viral İkonu"
+    }
+  },
+  "bridge": {
+    "title": "Viral Köprü",
+    "subtitle": "Seçtiğin kanallar. Yalnızca sana görünür.",
+    "deviceHint": "YouTube · Kanal seçimleri bu cihazda saklanır.",
+    "notConfigured": "YouTube bağlantısı henüz etkin değil.",
+    "invalidChannel": "Geçerli YouTube kullanıcı adı veya kanal bağlantısı gir.",
+    "failed": "Bağlantı kurulamadı. Tekrar dene.",
+    "readFailed": "Kayıtlı kanallar okunamadı.",
+    "limit": "En fazla 10 kanal ekleyebilirsin.",
+    "channel": "YouTube kanalı",
+    "add": "Kanal ekle",
+    "remove": "Kaldır",
+    "saveFailed": "Kaydedilemedi.",
+    "openFailed": "Bağlantı açılamadı.",
+    "open": "YouTube'da aç",
+    "empty": "Henüz paylaşım yok.",
+    "loading": "Paylaşımlar yükleniyor…"
+  },
+  "age": {
+    "title": "Yaş doğrulama: {{minAge}}+",
+    "subtitle": "Devam etmek için doğum tarihini gir.",
+    "hint": "Doğum tarihi: YYYY-AA-GG",
+    "invalid": "YYYY-AA-GG biçiminde geçerli bir tarih gir.",
+    "privacy": "Yalnızca yaş kontrolü için kullanılır.",
+    "restricted": "Erişim kısıtlı",
+    "restrictedBody": "Viral'i kullanmak için en az {{minAge}} yaşında olmalısın."
+  },
+  "terms": {
+    "title": "Kullanım Koşulları ve Topluluk Kuralları",
+    "subtitle": "Devam etmek için aşağıdaki kuralları kabul et.",
+    "rulesTitle": "Topluluk kuralları",
+    "rulesBody": "Viral taciz, nefret söylemi, çıplaklık, istismar, tehdit, şiddeti yüceltme, yasa dışı faaliyet, spam, dolandırıcılık veya kötüye kullanıma tolerans göstermez.",
+    "reportTitle": "Şikâyet ve engelleme",
+    "reportBody": "İçeriği şikâyet edebilir, kullanıcıları engelleyebilirsin. Engellenenlerin içerikleri akışında gizlenir.",
+    "moderationTitle": "İçerik denetimi",
+    "moderationBody": "Şikâyet edilen içerik ve hesaplar incelenir. Uygunsuz içerik kaldırılabilir, kötüye kullanan hesaplar askıya alınabilir veya kapatılabilir.",
+    "accountTitle": "Hesap ve sorumluluk",
+    "accountBody": "Paylaştığın içerikten sen sorumlusun. Zararlı, yanıltıcı, yasa dışı veya hak ihlal eden içerik paylaşma. Kuralları ihlal eden hesaplar kısıtlanabilir veya silinebilir.",
+    "footnote": "Kabul et ve devam et seçeneğiyle bu koşulları ve topluluk kurallarını kabul edersin.",
+    "accept": "Kabul et ve devam et"
+  },
+  "logs": {
+    "title": "Instagram paylaşımları",
+    "subtitle": "Viral'den Instagram paylaşımı için gönderilen istekler.",
+    "noCaption": "Açıklama yok",
+    "empty": "Henüz paylaşım kaydı yok.",
+    "refresh": "Yenile"
+  },
+  "connections": {
+    "description": "Viral'e bağlı dış hesaplarını buradan yönet."
+  },
+  "api": {
+    "session": "Oturum doğrulanamadı. Yeniden giriş yap.",
+    "notFound": "İstenen öğe bulunamadı.",
+    "timeout": "İstek zaman aşımına uğradı. Tekrar dene."
+  },
+  "update": {
+    "title": "Güncelleme mevcut",
+    "body": "Yeni sürüm mevcut. Devam etmek için güncelle.",
+    "action": "Güncelle"
+  },
+  "chainFlow": {
+    "details": "Zinciri incele",
+    "proofType": "İstenen kanıt",
+    "text": "Yazılı anlatım",
+    "photo": "Fotoğraf",
+    "video": "Video",
+    "goal": "Tamamlanan görev hedefi (2–1.000.000)",
+    "progress": "{{count}} doğrulanmış tamamlama / hedef {{target}}",
+    "successHint": "Katılmak başarı sayılmaz. Her katılımcı, istenen kanıtı onaylanınca bir kez başarıya eklenir.",
+    "joinConsent": "Görevin tamamını okudum ve ne yapmam gerektiğini anladım.",
+    "confirmJoin": "Katılımı onayla",
+    "submitProof": "Tamamlama kanıtını gönder",
+    "proofText": "Ne yaptığını anlat (yazılı kanıt için en az 10 karakter).",
+    "proofConsent": "Görevi yaptım. Bu, bana ait ve gerçeği yansıtan kanıttır; kurallara uygundur.",
+    "rules": "Müstehcenlik, şiddet, siyasi içerik, nefret, tehlikeli veya yasa dışı görevler yasaktır. Mahremiyete ve rızaya saygı göster. Zincirin içeriğinden başlatan kişi sorumludur. İçerik ve kanıtlar yayımlanmadan önce yönetici onayı gerekir.",
+    "ownerConsent": "Kuralları kabul ediyorum ve bu zincirin içeriğinin sorumluluğunu üstleniyorum.",
+    "launchMedia": "Başlangıç fotoğrafı veya videosu (isteğe bağlı)",
+    "pendingHint": "İncelemeye gönderilir. Zincir ve başlangıç kartı onaydan sonra görünür.",
+    "pending": "İnceleme bekliyor",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi",
+    "reviewQueue": "Zincir denetimi",
+    "reviewReason": "Ret veya kaldırma gerekçesi",
+    "reviewHint": "Metnin tamamını, her fotoğrafı ve videonun tamamını incele. Göreve uygunluğu ve kuralları kontrol et. Kendi gönderimini onaylayamazsın.",
+    "approve": "Onayla",
+    "reject": "Reddet / kaldır",
+    "reviewError": "İnceleme kaydedilemedi. Gerekçeyi kontrol et; kendi gönderimini onaylayamazsın.",
+    "launchCard": "Yeni bir zincir burada başlıyor",
+    "joinCard": "Bir zincire katıldı · görev henüz tamamlanmadı",
+    "completeCard": "Bir görev tamamlandı · kanıt doğrulandı",
+    "focusOnly": "Katılımcıya ve kendi Focus ağına görünür.",
+    "reportReason": "Bu zincirdeki sorunu açıkla",
+    "mediaLimits": "Sınırın: {{photos}} fotoğraf veya en fazla {{seconds}} saniyelik bir video.",
+    "mediaError": "Medya yüklenemedi. Biçimi, üyelik sınırını ve bağlantını kontrol et."
+  },
+  "ads": {
+    "sponsored": "Reklam",
+    "learnMore": "Daha fazla bilgi",
+    "play": "Reklam videosunu oynat",
+    "linkError": "Bağlantı açılamadı.",
+    "manage": "Reklam yönetimi",
+    "managementHint": "Yalnızca yayını açık ve tarihleri uygun reklamlar, her 7 gönderiden sonra görünür. Pro reklamsızdır. Aktif kampanya yoksa reklam gösterilmez.",
+    "brand": "Marka / işletme",
+    "title": "Reklam başlığı",
+    "body": "Reklam metni",
+    "url": "Yönlendirilecek bağlantı (HTTPS)",
+    "mediaHint": "İsteğe bağlı: bir fotoğraf veya en fazla 30 saniyelik bir video. 16:9 çerçevede gösterilir.",
+    "startsAt": "Başlangıç YYYY-AA-GG (isteğe bağlı)",
+    "endsAt": "Bitiş YYYY-AA-GG (isteğe bağlı)",
+    "active": "Yayın açık",
+    "draft": "Yayın kapalı / taslak",
+    "empty": "Henüz reklam kampanyası yok.",
+    "edit": "Düzenle",
+    "preview": "Önizleme",
+    "pause": "Yayını durdur",
+    "publish": "Yayına al",
+    "saveError": "Kaydedilemedi. Zorunlu alanları, HTTPS bağlantısını, tarihleri ve medya sınırını kontrol et."
+  },
+  "googleAds": {
+    "privacy": "Reklam gizlilik tercihleri",
+    "privacyError": "Gizlilik tercihleri açılamadı. Lütfen tekrar dene.",
+    "testPreview": "Google test reklamını önizle",
+    "testNotice": "Google test reklamıdır. Ücretli reklam değildir; gelir oluşturmaz.",
+    "noFill": "Google test reklamı yüklenemedi. Bağlantını kontrol edip önizlemeyi yeniden aç."
   }
 }

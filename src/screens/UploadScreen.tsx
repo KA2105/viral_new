@@ -1,7 +1,11 @@
+import ChainsPanel from '../components/ChainsPanel';
+import AppIcon from '../components/AppIcon';
+import { SafeAreaView } from 'react-native-safe-area-context';
 // src/screens/UploadScreen.tsx
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
+  Modal,
   Text,
   TextInput,
   StyleSheet,
@@ -17,6 +21,7 @@ import { useSocialAccounts } from '../store/useSocialAccounts';
 import { useTasks, Task } from '../store/useTasks';
 import { useFeed } from '../store/useFeed';
 import { useAuth } from '../store/useAuth';
+import { useProPolicy } from '../store/usePro';
 import { requestInstagramShare } from '../services/instagramShare';
 import {
   launchImageLibrary,
@@ -163,7 +168,7 @@ const PRO_VIDEO_LIMIT_SECONDS = 300; // Pro kullanıcı: 5 dakika
 const ADMIN_VIDEO_LIMIT_SECONDS = 24 * 60 * 60; // Admin için pratikte sınırsız
 
 // ✅ Çoklu foto limit
-const MAX_IMAGE_COUNT = 10;
+
 
 // ✅ BRAND COLOR
 const VIRAL_RED = '#E50914';
@@ -330,7 +335,9 @@ const uploadImagesToServer = async (
   }
 };
 
-const UploadScreen: React.FC = () => {
+const UploadScreen: React.FC<{ onShared: () => void }> = ({ onShared }) => {
+  const proPolicy = useProPolicy();
+  const MAX_IMAGE_COUNT = proPolicy.maxPhotos;
   const { t } = useTranslation();
 
   const { userId, backendUserId, profile, token } = useAuth() as any;
@@ -380,6 +387,7 @@ const UploadScreen: React.FC = () => {
 
   // ✅ SÜRÜM 2 / ÖVGÜ PAYLAŞIMI
   const [uploadMode, setUploadMode] = useState<UploadMode>('task');
+  const [showChains, setShowChains] = useState(false);
   const [praiseFriendName, setPraiseFriendName] = useState('');
   const [praiseCategoryId, setPraiseCategoryId] =
     useState<PraiseCategoryId>('kindness');
@@ -935,6 +943,10 @@ const UploadScreen: React.FC = () => {
         }
       }
 
+      if (imageUris.length > MAX_IMAGE_COUNT) {
+        Alert.alert(t('common.error'), t('pro.photoLimit', { count: MAX_IMAGE_COUNT }));
+        return;
+      }
       let finalVideoUri: string | null = videoUri;
 
       if (videoUri) {
@@ -976,20 +988,6 @@ const UploadScreen: React.FC = () => {
       // ✅ Övgü postunda optimistic local ekleme yapmıyoruz.
       // Sebep: Aynı kart server'dan geri geldiğinde paylaşan kişide çift kart oluşuyordu.
       // Diğer paylaşım tiplerinde mevcut davranış korunuyor.
-      if (!isPraisePost) {
-        (addTaskCardFromTask as any)({
-          taskTitle,
-          note,
-          author: username,
-          shareTargets,
-          videoUri: finalVideoUri,
-          imageUris: finalImageUris,
-          isFreePost,
-          authorAvatarUri,
-          authorIsPro: currentUserIsProAuthor,
-          ...extraPayload,
-        });
-      }
 
       const createdAt = new Date().toISOString();
 
@@ -1027,6 +1025,8 @@ const UploadScreen: React.FC = () => {
 
         if (!response.ok) {
           console.warn('[API] post failed /posts', response.status);
+          Alert.alert(t('common.error'), t('pro.postFailed'));
+          return;
         } else {
           const data = await response.json().catch(() => null);
           const createdPostId =
@@ -1040,10 +1040,30 @@ const UploadScreen: React.FC = () => {
             (data?.shareUrl != null ? String(data.shareUrl).trim() : '') ||
             (createdPostId ? `${API_URL}/p/${encodeURIComponent(createdPostId)}` : null);
 
-          console.log('[Upload] post saved on server', data || '(no body)');
+          if (!createdPostId) { Alert.alert(t('common.error'), t('pro.postFailed')); return; }
+      if (!isPraisePost) {
+        (addTaskCardFromTask as any)({
+          serverId: createdPostId,
+          userId: backendUserId,
+          taskTitle,
+          note,
+          author: username,
+          shareTargets,
+          videoUri: finalVideoUri,
+          imageUris: finalImageUris,
+          isFreePost,
+          authorAvatarUri,
+          authorIsPro: currentUserIsProAuthor,
+          ...extraPayload,
+        });
+      }
+
+          console.log('[Upload] post saved on server', createdPostId);
         }
       } catch (err) {
         console.warn('[Upload] error while calling /posts:', err);
+        Alert.alert(t('common.error'), t('pro.postFailed'));
+        return;
       }
 
       if (selectedPlatforms.length > 0 && serverShareUrl) {
@@ -1086,6 +1106,7 @@ const UploadScreen: React.FC = () => {
           : selectedTask && !forceFreePost
             ? t('upload.alerts.successTaskBody')
             : t('upload.alerts.successFreeBody'),
+        [{ text: t('common.ok', 'OK'), onPress: onShared }],
       );
 
       if (isPraisePost) {
@@ -1160,6 +1181,15 @@ const UploadScreen: React.FC = () => {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.screenTitle}>{screenTitle}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('chains.title')} onPress={() => setShowChains(true)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 15, marginBottom: 16, borderRadius: 10, backgroundColor: '#FFF1F2', borderWidth: 1, borderColor: '#F5CCD0' }}>
+        <View style={{ flex: 1, marginRight: 12 }}><Text style={{ fontSize: 16, fontWeight: '700', color: '#B60811' }}>{t('chains.title')}</Text><Text style={{ fontSize: 12, color: '#6F5356', marginTop: 4 }}>{t('chains.subtitle')}</Text></View><AppIcon name="chevron" color="#B60811" size={20} />
+      </Pressable>
+      <Modal visible={showChains} animationType="slide" onRequestClose={() => setShowChains(false)} presentationStyle="pageSheet">
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, minHeight: 52 }}><Text style={{ fontSize: 18, fontWeight: '700', color: '#111' }}>{t('chains.title')}</Text><Pressable accessibilityRole="button" onPress={() => setShowChains(false)} style={{ padding: 12 }}><Text style={{ color: '#E50914', fontWeight: '600' }}>{t('common.close', 'Kapat')}</Text></Pressable></View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}><ChainsPanel initiallyOpen /></ScrollView>
+        </SafeAreaView>
+      </Modal>
 
       {/* 1) PAYLAŞIM TÜRÜ + TAMAMLANMIŞ GÖREVLER */}
       <View style={styles.section}>
@@ -1454,7 +1484,7 @@ const UploadScreen: React.FC = () => {
       {/* 2.5) Video (opsiyonel) */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>{t('upload.video.label')}</Text>
-        <Text style={styles.videoHint}>{t('upload.video.hint')}</Text>
+        <Text style={styles.videoHint}>{t('pro.uploadVideoLimit', { limit: effectiveMaxVideoSeconds >= ADMIN_VIDEO_LIMIT_SECONDS ? t('pro.unlimited') : videoLimitLabel })} · 16:9</Text>
         <View style={styles.videoRow}>
           <Pressable
             style={({ pressed }) => [
@@ -1486,7 +1516,7 @@ const UploadScreen: React.FC = () => {
         <Text style={styles.videoHint}>
           {t(
             'upload.images.hint',
-            'You can select multiple photos.',
+            { count: MAX_IMAGE_COUNT, defaultValue: 'You can select up to {{count}} photos.' },
           )}
         </Text>
 
@@ -1526,7 +1556,7 @@ const UploadScreen: React.FC = () => {
             >
               {imageUris.map((uri, index) => (
                 <View key={`${uri}_${index}`} style={styles.imagePreviewItem}>
-                  <Image source={{ uri }} style={styles.imagePreviewThumb} />
+                  <Image source={{ uri }} style={styles.imagePreviewThumb} resizeMode="contain" />
                   <Pressable
                     onPress={() => removePickedImageAt(index)}
                     style={({ pressed }) => [
@@ -1861,7 +1891,7 @@ const TaskPreviewCard: React.FC<TaskPreviewCardProps> = ({
                 <Image
                   key={`${uri}_${index}`}
                   source={{ uri }}
-                  style={styles.cardImageThumb}
+                  style={styles.cardImageThumb} resizeMode="contain"
                 />
               ))}
             </ScrollView>
@@ -1931,7 +1961,7 @@ const TaskPreviewCard: React.FC<TaskPreviewCardProps> = ({
                 <Image
                   key={`${uri}_${index}`}
                   source={{ uri }}
-                  style={styles.cardImageThumb}
+                  style={styles.cardImageThumb} resizeMode="contain"
                 />
               ))}
             </ScrollView>
@@ -1992,25 +2022,11 @@ const styles = StyleSheet.create({
     gap: 8,
     flex: 1,
   },
-  modeTabBtn: {
-    flex: 1,
-    minWidth: 0,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+  modeTabBtn: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: '#E4E5E9', alignItems: 'center', justifyContent: 'center',
   },
-  modeTabBtnActive: {
-    borderColor: '#ffb300',
-    backgroundColor: '#fff7e0',
+  modeTabBtnActive: { borderBottomColor: VIRAL_RED,
   },
-  modeTabBtnActivePraise: {
-    borderColor: VIRAL_RED,
-    backgroundColor: '#fff0f1',
+  modeTabBtnActivePraise: { borderBottomColor: VIRAL_RED,
   },
   modeTabBtnPressed: {
     opacity: 0.9,
@@ -2020,8 +2036,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#555',
   },
-  modeTabTextActive: {
-    color: '#b27100',
+  modeTabTextActive: { color: VIRAL_RED,
   },
   modeTabTextActivePraise: {
     color: VIRAL_RED,
@@ -2221,7 +2236,7 @@ const styles = StyleSheet.create({
   videoBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: '#111',
   },
   videoBtnPressed: {
@@ -2253,8 +2268,8 @@ const styles = StyleSheet.create({
     width: 96,
   },
   imagePreviewThumb: {
-    width: 96,
-    height: 96,
+    width: 160,
+    aspectRatio: 16 / 9,
     borderRadius: 12,
     backgroundColor: '#eee',
   },
@@ -2530,8 +2545,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardImageThumb: {
-    width: 72,
-    height: 72,
+    width: 128,
+    aspectRatio: 16 / 9,
     borderRadius: 10,
     backgroundColor: '#eee',
   },
@@ -2550,7 +2565,7 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   primaryButtonText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 16,
     fontWeight: '700',
   },

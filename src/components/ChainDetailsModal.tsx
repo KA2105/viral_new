@@ -1,0 +1,31 @@
+import React, {useEffect,useState} from 'react';
+import {Modal,ScrollView,View,Text,TextInput,Pressable,Switch,ActivityIndicator} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {useTranslation} from 'react-i18next';
+import {useAuth} from '../store/useAuth';
+import {memberRequest} from '../store/usePro';
+import ChainMediaPicker,{ChainMediaView} from './ChainMediaPicker';
+export default function ChainDetailsModal({id,invite='',onClose,onChanged}: {id:number|null;invite?:string;onClose:()=>void;onChanged?:()=>void}){
+  const me=useAuth(s=>s.backendUserId);
+  return <Modal visible={id!==null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>{id!==null&&<Details key={`${me}:${id}:${invite}`} id={id} invite={invite} onClose={onClose} onChanged={onChanged}/>}</Modal>;
+}
+function Details({id,invite,onClose,onChanged}: {id:number;invite:string;onClose:()=>void;onChanged?:()=>void}){
+  const {t}=useTranslation();const [chain,setChain]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[mediaBusy,setMediaBusy]=useState(false),[agree,setAgree]=useState(false),[proofAgree,setProofAgree]=useState(false),[text,setText]=useState(''),[ids,setIds]=useState<string[]>([]),[report,setReport]=useState('');
+  async function load(){setChain(await memberRequest('/chains/'+id+(invite?'?invite='+encodeURIComponent(invite):'')));}
+  useEffect(()=>{let alive=true;memberRequest('/chains/'+id+(invite?'?invite='+encodeURIComponent(invite):'')).then(c=>{if(alive)setChain(c);}).catch(()=>{if(alive)setError(t('chains.failed'));});return()=>{alive=false;};},[id,invite,t]);
+  async function run(action:()=>Promise<unknown>){if(busy||mediaBusy)return;setBusy(true);setError('');try{await action();await load();onChanged?.();}catch(e:any){setError(t('chains.errors.'+e.message,{defaultValue:t('chains.failed')}));}finally{setBusy(false);}}
+  const button=(label:string,action:()=>void,disabled=false)=><Pressable disabled={disabled||busy||mediaBusy} onPress={action} style={{backgroundColor:disabled?'#BBB':'#E50914',padding:13,borderRadius:8,marginVertical:12}}><Text style={{color:'#FFF',fontWeight:'700',textAlign:'center'}}>{label}</Text></Pressable>;
+  return <SafeAreaView style={{flex:1,backgroundColor:'#FFF'}}><View style={{padding:16,flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:'#222',fontSize:18,fontWeight:'700'}}>{t('chainFlow.details')}</Text><Pressable onPress={onClose}><Text style={{color:'#E50914',padding:5}}>{t('common.close')}</Text></Pressable></View><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,paddingBottom:40}}>{!chain?<ActivityIndicator color="#E50914"/>:<>
+    <Text style={{fontSize:23,fontWeight:'700',color:'#171B24'}}>{chain.title}</Text><Text style={{color:'#777',marginVertical:8}}>{chain.creator?.fullName||chain.creator?.handle}</Text>
+    <Text style={{color:'#333',fontSize:16,lineHeight:25,marginVertical:14}}>{chain.description}</Text><ChainMediaView ids={chain.media||[]} kinds={chain.mediaKinds||{}} invite={invite}/>
+    <Text style={{color:'#555',marginVertical:8}}>{t('chainFlow.progress',{count:chain.completedCount,target:chain.targetMemberCount})}</Text><Text style={{color:'#555'}}>{t('chains.memberCount',{count:chain.memberCount})}</Text>
+    <Text style={{color:'#333',fontWeight:'700',marginTop:18}}>{t('chainFlow.proofType')}: {t('chainFlow.'+chain.proofType)}</Text><Text style={{color:'#666',lineHeight:21,marginVertical:12}}>{t('chainFlow.successHint')}</Text>
+    {chain.moderationStatus!=='approved'&&<Text style={{color:'#A96800'}}>{t('chainFlow.'+chain.moderationStatus)}{chain.moderationReason?' · '+chain.moderationReason:''}</Text>}
+    {!chain.archived&&chain.moderationStatus==='approved'&&!chain.myMembership&&<><View style={{flexDirection:'row',alignItems:'center',gap:8}}><Switch value={agree} onValueChange={setAgree}/><Text style={{color:'#333',flex:1}}>{t('chainFlow.joinConsent')}</Text></View>{button(t('chainFlow.confirmJoin'),()=>void run(()=>memberRequest('/chains/'+id+'/join',{inviteCode:invite,acceptedTask:true})),!agree)}</>}
+    {chain.myMembership&&<><Text style={{color:'#20764D',fontWeight:'700',marginVertical:12}}>{t('chains.joined')}</Text>{chain.myProof&&<Text style={{color:'#666'}}>{t('chainFlow.'+chain.myProof.status)}{chain.myProof.reviewReason?' · '+chain.myProof.reviewReason:''}</Text>}
+    {!chain.archived&&chain.moderationStatus==='approved'&&(!chain.myProof||chain.myProof.status==='rejected')&&<><Text style={{fontSize:18,fontWeight:'700',color:'#222',marginVertical:12}}>{t('chainFlow.submitProof')}</Text><TextInput value={text} onChangeText={setText} multiline maxLength={3000} placeholder={t('chainFlow.proofText')} placeholderTextColor="#888" style={{color:'#222',borderWidth:1,borderColor:'#DDD',borderRadius:8,padding:12,minHeight:110,textAlignVertical:'top'}}/>{chain.proofType!=='text'&&<ChainMediaPicker ids={ids} onChange={setIds} onBusy={setMediaBusy} requiredType={chain.proofType}/>}<View style={{flexDirection:'row',alignItems:'center',gap:8}}><Switch value={proofAgree} onValueChange={setProofAgree}/><Text style={{color:'#555',flex:1}}>{t('chainFlow.proofConsent')}</Text></View>{button(t('chainFlow.submitProof'),()=>void run(()=>memberRequest('/chains/'+id+'/complete',{text,mediaIds:ids,rulesAccepted:proofAgree})),!proofAgree||(chain.proofType==='text'?text.trim().length<10:ids.length===0))}</>}
+    {chain.myProof&&<><Text style={{color:'#333',marginVertical:12}}>{chain.myProof.text}</Text><ChainMediaView ids={chain.myProof.media||[]} kinds={chain.myProof.mediaKinds||{}}/></>}</>}
+    <Text style={{color:'#777',fontSize:12,lineHeight:19,marginVertical:16}}>{t('chainFlow.rules')}</Text>
+    <TextInput value={report} onChangeText={setReport} maxLength={1000} placeholder={t('chainFlow.reportReason')} placeholderTextColor="#888" style={{color:'#222',borderWidth:1,borderColor:'#DDD',padding:10,borderRadius:8}}/>{button(t('feed.postActions.report'),()=>void run(async()=>{await memberRequest('/chains/'+id+'/report',{reason:report});setReport('');}),report.trim().length<3)}
+  </>}{!!error&&<Text accessibilityRole="alert" style={{color:'#B00020',marginTop:12}}>{error}</Text>}{busy&&<ActivityIndicator color="#E50914"/>}</ScrollView></SafeAreaView>;
+}

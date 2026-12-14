@@ -1,6 +1,7 @@
 // src/store/useFocusNetwork.ts
 import { create } from 'zustand';
 import { API_BASE_URL } from '../config/api';
+import { useAuth } from './useAuth';
 
 export type PublicUser = {
   id: number;
@@ -20,6 +21,8 @@ export type PublicUser = {
   // server: /users/search relationship
   relationship?: 'friend' | 'incoming' | 'outgoing' | 'none' | 'unknown';
 };
+
+export type FocusUser = PublicUser & { username?: string; avatarUrl?: string | null; isInNetwork?: boolean };
 
 export type IncomingRequest = {
   id: number; // requestId
@@ -56,6 +59,8 @@ async function safeJson(res: Response) {
 
 function header(userId: number | null): Record<string, string> {
   const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = useAuth.getState().token;
+  if (token) h.Authorization = 'Bearer ' + token;
   if (typeof userId === 'number' && Number.isFinite(userId)) {
     h['x-user-id'] = String(userId);
   }
@@ -151,6 +156,7 @@ async function fetchUsersSearch(userId: number | null, q: string = ''): Promise<
       method: 'GET',
       headers: header(userId),
     });
+    if (!res.ok) throw new Error('Focus request failed');
     const json = await safeJson(res);
     const items = Array.isArray(json?.items) ? json.items : Array.isArray(json) ? json : [];
     return addItems(items);
@@ -169,6 +175,10 @@ async function fetchUsersSearch(userId: number | null, q: string = ''): Promise<
   return sortUsersByName(all) as PublicUser[];
 }
 
+let focusOwner: number | null | undefined;
+let searchVersion = 0;
+let hydrationPromise: Promise<void> | null = null;
+let hydrationOwner: number | null | undefined;
 export const useFocusNetwork = create<FocusNetworkState>((set, get) => ({
   friends: [],
   discover: [],
@@ -177,32 +187,26 @@ export const useFocusNetwork = create<FocusNetworkState>((set, get) => ({
 
   hydrateError: false,
 
-  hydrateAll: async ({ userId }) => {
+  hydrateAll: ({ userId }) => {
+    if (hydrationPromise && hydrationOwner === userId) return hydrationPromise;
+    hydrationOwner = userId;
+    const operation = (async () => {
+    if (focusOwner !== userId) { focusOwner = userId; set({ friends: [], incomingRequests: [], discover: [], hydrated: false }); }
     try {
-      // 1) discover (q boş) - tüm kullanıcıları toplamaya çalış
-      const discoverItems = await fetchUsersSearch(userId, '');
-
-      // 2) friends list (userId varsa)
-      let friendsItems: any[] = [];
-      if (typeof userId === 'number' && Number.isFinite(userId)) {
-        const friendsRes = await fetch(`${API_BASE_URL}/friends/list`, {
-          method: 'GET',
-          headers: header(userId),
-        });
-        const friendsJson = await safeJson(friendsRes);
-        friendsItems = sortUsersByName(Array.isArray(friendsJson?.items) ? friendsJson.items : []);
-      }
-
-      // 3) incoming requests
-      let incomingItems: any[] = [];
-      if (typeof userId === 'number' && Number.isFinite(userId)) {
-        const reqRes = await fetch(`${API_BASE_URL}/friends/requests`, {
-          method: 'GET',
-          headers: header(userId),
-        });
-        const reqJson = await safeJson(reqRes);
-        incomingItems = Array.isArray(reqJson?.items) ? reqJson.items : [];
-      }
+      // Fetch independent lists concurrently; keep showing the previous list during refresh.
+      const authenticated = typeof userId === 'number' && Number.isFinite(userId);
+      const readItems = async (url: string) => {
+        const res = await fetch(API_BASE_URL + url, { headers: header(userId) });
+        if (!res.ok) throw new Error('Focus request failed');
+        const json = await safeJson(res);
+        return Array.isArray(json?.items) ? json.items : [];
+      };
+      const [discoverItems, friendsItems, incomingItems] = await Promise.all([
+        fetchUsersSearch(userId, ''),
+        authenticated ? readItems('/friends/list') : Promise.resolve([]),
+        authenticated ? readItems('/friends/requests') : Promise.resolve([]),
+      ]);
+      if ((useAuth.getState().backendUserId ?? null) !== userId) return;
 
       // Keşfet listesi, ağdaki kişileri de içermeli. Server eksik dönerse en azından friends ile birleştiriyoruz.
       // Friends endpoint'inden gelen kullanıcılar relationship taşımıyorsa bile Keşfet'te kesin 'Ağımda' görünsün.
@@ -219,13 +223,18 @@ export const useFocusNetwork = create<FocusNetworkState>((set, get) => ({
     } catch (e) {
       console.warn('[useFocusNetwork] hydrateAll failed:', e);
       // offline -> hydrated true kalsın ama UI fallback anlayabilsin
-      set({ hydrated: true, hydrateError: true });
+      if ((useAuth.getState().backendUserId ?? null) === userId) set({ hydrated: true, hydrateError: true });
     }
+    })();
+    hydrationPromise = operation;
+    return operation.finally(() => { if (hydrationPromise === operation) hydrationPromise = null; });
   },
 
   searchUsers: async ({ userId, q }) => {
+    const version = ++searchVersion;
     try {
       const items = await fetchUsersSearch(userId, q || '');
+      if (version !== searchVersion || (useAuth.getState().backendUserId ?? null) !== userId) return;
       const friendsMarked = get().friends.map((u: any) => ({ ...u, relationship: 'friend' }));
       const mergedItems = q && q.trim() ? mergeUsersByKey(items, friendsMarked) : mergeUsersByKey(items, friendsMarked);
       set({ discover: mergedItems, hydrateError: false });

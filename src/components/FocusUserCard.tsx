@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 // src/components/FocusUserCard.tsx
 import React, { FC, useMemo } from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
@@ -59,7 +60,7 @@ export const FocusUserCard: FC<Props> = ({ user, onToggle }) => {
             user.isInNetwork && styles.buttonTextSecondary,
           ]}
         >
-          {user.isInNetwork ? 'Ağımdan çıkar' : 'Ağıma ekle'}
+          {user.isInNetwork ? i18n.t("focusNetwork.actions.removeFromNetwork") : 'Ağıma ekle'}
         </Text>
       </Pressable>
     </View>

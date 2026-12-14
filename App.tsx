@@ -1,7 +1,11 @@
+import ChainsScreen from './src/screens/ChainsScreen';
+import AppIcon, { AppIconName } from './src/components/AppIcon';
+import { PREVIEW_MODE } from './src/config/preview';
 // App.tsx
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
+  Image,
   Text,
   StatusBar,
   TextInput,
@@ -15,6 +19,9 @@ import {
   Platform,
 } from 'react-native';
 import './src/i18n';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { usePurchaseLifecycle } from './src/services/purchases';
+import { useFocusNetwork } from './src/store/useFocusNetwork';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import FeedScreen from './src/screens/FeedScreen';
@@ -39,6 +46,7 @@ import {
 } from './src/services/pushNotifications';
 import { getDmUnreadCount } from './src/services/dm';
 import { parseViralDeepLink } from './src/services/deepLinks';
+import { useChainInvite } from './src/services/chainInvites';
 
 // ✅ EK: API health-check + forgot/reset password için
 import {
@@ -50,6 +58,7 @@ import {
 } from './src/config/api';
 
 type Screen =
+  | 'Chains'
   | 'Feed'
   | 'Upload'
   | 'Tasks'
@@ -869,53 +878,38 @@ function AuthScreen({ onAuthed }: AuthScreenProps) {
 
 
 function TermsScreen({ onAccept }: { onAccept: () => void }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.termsRoot}>
       <ScrollView contentContainerStyle={styles.termsScrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.termsTitle}>Terms of Use & Community Guidelines</Text>
-        <Text style={styles.termsSubtitle}>
-          You must accept the following rules before continuing.
-        </Text>
+        <Text style={styles.termsTitle}>{t('terms.title')}</Text>
+        <Text style={styles.termsSubtitle}>{t('terms.subtitle')}</Text>
 
         <View style={styles.termsCard}>
-          <Text style={styles.termsCardTitle}>Community Rules</Text>
-          <Text style={styles.termsBody}>
-            Viral has zero tolerance for harassment, hate speech, nudity or exploitation,
-            threats, glorification of violence, illegal activity, spam, fraud, or abusive behavior.
-          </Text>
+          <Text style={styles.termsCardTitle}>{t('terms.rulesTitle')}</Text>
+          <Text style={styles.termsBody}>{t('terms.rulesBody')}</Text>
         </View>
 
         <View style={styles.termsCard}>
-          <Text style={styles.termsCardTitle}>Reporting & Blocking</Text>
-          <Text style={styles.termsBody}>
-            You can report content and block users inside the app. Content from blocked users
-            will be hidden from your feed.
-          </Text>
+          <Text style={styles.termsCardTitle}>{t('terms.reportTitle')}</Text>
+          <Text style={styles.termsBody}>{t('terms.reportBody')}</Text>
         </View>
 
         <View style={styles.termsCard}>
-          <Text style={styles.termsCardTitle}>Moderation</Text>
-          <Text style={styles.termsBody}>
-            Reported content and accounts are reviewed. Objectionable content may be removed,
-            and abusive accounts may be suspended or terminated.
-          </Text>
+          <Text style={styles.termsCardTitle}>{t('terms.moderationTitle')}</Text>
+          <Text style={styles.termsBody}>{t('terms.moderationBody')}</Text>
         </View>
 
         <View style={styles.termsCard}>
-          <Text style={styles.termsCardTitle}>Account & Responsibility</Text>
-          <Text style={styles.termsBody}>
-            You are responsible for the content you share. Do not post harmful, misleading,
-            illegal, or rights-violating content. Accounts that violate these rules may be restricted or deleted.
-          </Text>
+          <Text style={styles.termsCardTitle}>{t('terms.accountTitle')}</Text>
+          <Text style={styles.termsBody}>{t('terms.accountBody')}</Text>
         </View>
 
-        <Text style={styles.termsFootnote}>
-          By tapping "Accept & Continue", you agree to the Terms of Use and Community Guidelines.
-        </Text>
+        <Text style={styles.termsFootnote}>{t('terms.footnote')}</Text>
       </ScrollView>
 
       <TouchableOpacity style={styles.termsAcceptButton} onPress={onAccept}>
-        <Text style={styles.termsAcceptButtonText}>Accept & Continue</Text>
+        <Text style={styles.termsAcceptButtonText}>{t('terms.accept')}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -932,67 +926,39 @@ type TopBarProps = {
   onLogout: () => void;
 };
 
-function TopBar({ current, username, dmUnreadCount, onNavigate, onMessages, onLogout }: TopBarProps) {
+function TopBar({ current, dmUnreadCount, onMessages, onLogout }: TopBarProps) {
   const { t } = useTranslation();
-
-  const feedLabel = t('nav.feed', 'Akış');
-  const uploadLabel = t('nav.upload', 'Yükle');
-  const tasksLabel = t('nav.tasks', 'Görevler');
-  const profileLabel = t('nav.profile', 'Profil');
-  const messagesLabel = t('nav.messages', 'Mesajlar');
-  const logoutLabel = t('nav.logout', 'Çıkış');
-
-  const tab = (label: string, screen: Screen) => {
-    const active = current === screen;
-    return (
-      <TouchableOpacity
-        key={screen}
-        onPress={() => onNavigate(screen)}
-        style={[styles.topTab, active && styles.topTabActive]}
-      >
-        <Text
-          style={[styles.topTabText, active && styles.topTabTextActive]}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          maxFontSizeMultiplier={1.15}
-        >
-          {label}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  return (
-    <View style={styles.topBar}>
-      <View style={styles.topRow}>
-        <Text style={styles.topUser} numberOfLines={1} ellipsizeMode="tail">
-          @{username}
-        </Text>
-
-        <View style={styles.topActions}>
-          <TouchableOpacity onPress={onMessages} style={[styles.topMessages, current === 'Messages' && styles.topMessagesActive]}>
-            <Text style={styles.topLogoutText}>{messagesLabel}</Text>
-            {dmUnreadCount > 0 ? (
-              <View style={styles.topUnreadBadge}>
-                <Text style={styles.topUnreadBadgeText}>{dmUnreadCount > 99 ? '99+' : dmUnreadCount}</Text>
-              </View>
-            ) : null}
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={onLogout} style={styles.topLogout}>
-            <Text style={styles.topLogoutText}>{logoutLabel}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <View style={styles.topTabsRow}>
-        {tab(feedLabel, 'Feed')}
-        {tab(uploadLabel, 'Upload')}
-        {tab(tasksLabel, 'Tasks')}
-        {tab(profileLabel, 'Profile')}
-      </View>
+  const dark = current === 'Feed';
+  const ink = dark ? '#F5F5F7' : '#1C2028';
+  return <View style={[styles.brandBar, { backgroundColor: dark ? '#0B0C10' : '#FAFAFA', borderBottomColor: dark ? '#242630' : '#E8E8EC' }]}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View accessible accessibilityLabel="Viral" style={{ width: 34, height: 34, borderRadius: 17, overflow: 'hidden' }}><Image source={require('./src/assets/viral/logo.png')} style={{ position: 'absolute', width: 74, height: 74, left: -20, top: -8 }} /></View>
+      <Text style={[styles.wordmark, { color: ink, fontSize: 24 }]}>Viral</Text>
     </View>
-  );
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('nav.messages', 'Mesajlar')} onPress={onMessages} style={styles.iconAction}>
+        <AppIcon name="message" color={ink} size={23} />
+        {dmUnreadCount > 0 && <View style={styles.navBadge}><Text style={styles.navBadgeText}>{dmUnreadCount > 99 ? '99+' : dmUnreadCount}</Text></View>}
+      </TouchableOpacity>
+      {current === 'Profile' && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('nav.logout', 'Çıkış')} style={styles.iconAction} onPress={() => Alert.alert(t('nav.logout', 'Çıkış'), '', [{ text: t('common.cancel', 'Vazgeç'), style: 'cancel' }, { text: t('nav.logout', 'Çıkış'), onPress: onLogout }])}><AppIcon name="more" color={ink} /></TouchableOpacity>}
+    </View>
+  </View>;
+}
+function BottomBar({ current, onNavigate }: { current: Screen; onNavigate: (screen: Screen) => void }) {
+  const { t } = useTranslation();
+  const dark = current === 'Feed';
+  const tabs: { screen: Screen; icon: AppIconName; label: string }[] = [
+    { screen: 'Feed', icon: 'home', label: t('nav.feed', 'Akış') },
+    { screen: 'FocusNetwork', icon: 'users', label: 'Focus' },
+    { screen: 'Tasks', icon: 'tasks', label: t('nav.tasks', 'Görevler') },
+    { screen: 'Chains', icon: 'repost', label: t('chains.nav') },
+    { screen: 'Profile', icon: 'profile', label: t('nav.profile', 'Profil') },
+  ];
+  return <View style={[styles.bottomNav, { backgroundColor: dark ? '#0B0C10' : '#FAFAFA', borderTopColor: dark ? '#242630' : '#E8E8EC' }]}>
+    {tabs.map(tab => { const active = current === tab.screen; const color = active ? '#E50914' : dark ? '#A2A6B4' : '#777D88'; return <TouchableOpacity key={tab.screen} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{ selected: active }} onPress={() => onNavigate(tab.screen)} style={styles.bottomNavItem}>
+      <AppIcon name={tab.icon} color={color} size={23} /><Text style={[styles.bottomNavLabel, { color }]} maxFontSizeMultiplier={1.2}>{tab.label}</Text>
+    </TouchableOpacity>; })}
+  </View>;
 }
 
 /* ----------------- Ana Uygulama ----------------- */
@@ -1046,7 +1012,9 @@ async function fetchWithTimeout(url: string, opts: any = {}, timeoutMs = 3500) {
   }
 }
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
+  const { t } = useTranslation();
+  usePurchaseLifecycle();
   const [currentScreen, setCurrentScreen] = useState<Screen>('Feed');
   const [pendingPushPostId, setPendingPushPostId] = useState<string | null>(null);
   const [pendingDmUserId, setPendingDmUserId] = useState<number | null>(null);
@@ -1084,6 +1052,11 @@ const App: React.FC = () => {
     const target = parseViralDeepLink(url);
     if (!target) return;
 
+    if (target.type === 'chain') {
+      useChainInvite.getState().setPending(String(target.chainId) + ':' + target.inviteCode);
+      setCurrentScreen('Profile');
+      return;
+    }
     if (target.type === 'post') {
       setPendingPushPostId(target.postId);
       setCurrentScreen('Feed');
@@ -1109,6 +1082,13 @@ const App: React.FC = () => {
   }, [handleDeepLink]);
 
   const auth = useAuth() as any;
+  useEffect(() => {
+    if (auth?.sessionActive && auth?.backendUserId) void useFocusNetwork.getState().hydrateAll({ userId: auth.backendUserId });
+  }, [auth?.sessionActive, auth?.backendUserId]);
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('viral_navigate', (screen: string) => { if (screen === 'Profile') setCurrentScreen('Profile'); });
+    return () => subscription.remove();
+  }, []);
 
   const [authBooted, setAuthBooted] = useState(false);
 
@@ -1307,12 +1287,13 @@ const App: React.FC = () => {
       setTermsAccepted(true);
     } catch (e) {
       console.warn('[App] set TERMS_ACCEPTED_KEY error:', e);
-      Alert.alert('Hata', 'Kullanım şartları kaydedilemedi. Lütfen tekrar dene.');
+      Alert.alert(t('common.error'), t('pro.actionFailed'));
     }
   };
 
 
   const checkAppVersion = async () => {
+    if (PREVIEW_MODE) return;
     try {
       const info = await getAppVersion();
       const latestVersion = String(info?.latestVersion || '').trim();
@@ -1336,17 +1317,17 @@ const App: React.FC = () => {
           await Linking.openURL(storeUrl);
         } catch (e) {
           console.warn('[App] store url open error:', e);
-          Alert.alert('Hata', 'Mağaza bağlantısı açılamadı.');
+          Alert.alert(t('common.error'), t('bridge.openFailed'));
         }
       };
 
       Alert.alert(
-        'Güncelleme Mevcut',
-        info?.message || 'Yeni bir sürüm mevcut. Devam etmek için uygulamayı güncelle.',
+        t('update.title'),
+        t('update.body'),
         info?.forceUpdate || mustUpdateByMinimum
           ? [
               {
-                text: 'Güncelle',
+                text: t('update.action'),
                 onPress: () => {
                   void openStore();
                 },
@@ -1542,7 +1523,9 @@ const App: React.FC = () => {
   if (currentScreen === 'Feed') {
     content = <FeedScreen go={screen => setCurrentScreen(screen)} />;
   } else if (currentScreen === 'Upload') {
-    content = <UploadScreen />;
+    content = <UploadScreen onShared={() => setCurrentScreen('Feed')} />;
+  } else if (currentScreen === 'Chains') {
+    content = <ChainsScreen />;
   } else if (currentScreen === 'Tasks') {
     content = <TasksScreen go={screen => setCurrentScreen(screen)} />;
   } else if (currentScreen === 'Profile') {
@@ -1577,7 +1560,7 @@ const App: React.FC = () => {
   const isFeed = currentScreen === 'Feed';
 
   return (
-    <View style={[styles.appRoot, isFeed ? styles.appRootFeedDark : styles.appRootDefault]}>
+    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.appRoot, isFeed ? styles.appRootFeedDark : styles.appRootDefault]}>
       <StatusBar barStyle={isFeed ? 'light-content' : 'dark-content'} />
 
       {__DEV__ && lastError ? (
@@ -1604,15 +1587,25 @@ const App: React.FC = () => {
       <View style={[styles.screenContainer, isFeed && styles.screenContainerFeedDark]}>
         {content}
       </View>
-    </View>
+      <BottomBar current={currentScreen} onNavigate={screen => { setPendingDmUserId(null); setCurrentScreen(screen); }} />
+    </SafeAreaView>
   );
 };
 
+const App: React.FC = () => <SafeAreaProvider><AppContent /></SafeAreaProvider>;
 export default App;
 
 /* ----------------- Stiller ----------------- */
 
 const styles = StyleSheet.create({
+  brandBar: { height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, borderBottomWidth: StyleSheet.hairlineWidth },
+  wordmark: { fontSize: 26, fontWeight: '800', letterSpacing: -1 },
+  iconAction: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  navBadge: { position: 'absolute', right: 1, top: 2, minWidth: 15, height: 15, paddingHorizontal: 3, borderRadius: 8, backgroundColor: '#E50914', alignItems: 'center', justifyContent: 'center' },
+  navBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '700' },
+  bottomNav: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, minHeight: 58 },
+  bottomNavItem: { flex: 1, minHeight: 58, justifyContent: 'center', alignItems: 'center', gap: 4 },
+  bottomNavLabel: { fontSize: 10, fontWeight: '600' },
   appRoot: { flex: 1 },
   appRootDefault: {
     backgroundColor: '#f7f7f7',

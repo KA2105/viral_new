@@ -12,18 +12,44 @@
     "loading": "Chargement...",
     "warning": "Avertissement",
     "error": "Erreur",
-    "success": "Succès"
+    "success": "Succès",
+    "retry": "Réessayer",
+    "share": "Partager",
+    "required": "Remplissez les champs obligatoires."
   },
   "onboarding": {
     "language": {
       "title": "Choisir la langue",
       "subtitle": "Choisis ta langue pour continuer",
-      "hint": "Tu peux changer la langue plus tard dans le profil."
+      "hint": "Tu peux changer la langue plus tard dans le profil.",
+      "error": "Impossible de changer la langue. Réessayez."
     },
     "buttons": {
       "skip": "Passer",
       "next": "Suivant",
       "start": "Commencer"
+    },
+    "slides": {
+      "1": {
+        "title": "Avancez avec des tâches",
+        "body": "Créez ou demandez une tâche. Terminez-la et partagez vos progrès."
+      },
+      "2": {
+        "title": "Partagez photos et vidéos",
+        "body": "Partagez avec +. Gratuit : 5 photos et 30 secondes. Pro : 20 photos et 5 minutes."
+      },
+      "3": {
+        "title": "Connectez et partagez",
+        "body": "Connectez vos comptes externes et terminez le partage dans l’application choisie."
+      },
+      "4": {
+        "title": "Lancez quelque chose de Viral",
+        "body": "Découvrez des chaînes et rejoignez-les gratuitement. Avec Pro, créez une chaîne et fixez un objectif."
+      },
+      "5": {
+        "title": "Votre fil, votre choix",
+        "body": "Un fil chronologique sans algorithme. Choisissez vos contacts dans Focus."
+      }
     }
   },
   "profile": {
@@ -61,7 +87,9 @@
       "saveSuccess": "Les informations de ton profil ont été mises à jour.",
       "savedLocalButBackendFailed": "Profile was saved, but it could not be written to the server.",
       "passwordChangeFailed": "Impossible de mettre à jour le mot de passe.",
-      "passwordChangeSuccess": "Votre mot de passe a été mis à jour."
+      "passwordChangeSuccess": "Votre mot de passe a été mis à jour.",
+      "invalidHandle": "Identifiant : 3 à 24 lettres, chiffres, tirets bas ou points.",
+      "codeSendFailed": "Impossible d’envoyer le code. Réessayez."
     },
     "verify": {
       "sectionTitle": "Vérification du téléphone",
@@ -211,7 +239,10 @@
       "proInfoTitle": "Viral Pro",
       "proInfoBody": "Tu es actuellement en phase de planification des fonctionnalités Pro. À l’approche du lancement, tu détailleras la version Pro et le support des longues vidéos. 🚀",
       "pickErrorTitle": "La vidéo n’a pas pu être sélectionnée",
-      "pickErrorBody": "Une erreur s’est produite lors de la sélection de la vidéo. Réessaie."
+      "pickErrorBody": "Une erreur s’est produite lors de la sélection de la vidéo. Réessaie.",
+      "dynamicLimitBody": "Ce compte accepte des vidéos jusqu’à {{limit}}.",
+      "uploadFailedTitle": "Envoi de la vidéo impossible",
+      "uploadFailedBody": "Vérifiez la connexion et réessayez. La vidéo est conservée."
     },
     "share": {
       "plannedLabel": "Partage planifié",
@@ -234,7 +265,8 @@
       "plannedLabel": "Partage planifié :",
       "videoLabel": "📹 Vidéo : {{label}}",
       "videoFallback": "vidéo sélectionnée",
-      "noTaskSelected": "Aucune tâche sélectionnée"
+      "noTaskSelected": "Aucune tâche sélectionnée",
+      "imagesLabel": "{{count}} photos ajoutées"
     },
     "submit": {
       "creating": "Création en cours...",
@@ -247,6 +279,54 @@
       "successTitle": "Succès",
       "successTaskBody": "La carte de tâche a été partagée dans le fil.",
       "successFreeBody": "Ta carte de partage libre a été ajoutée au fil."
+    },
+    "images": {
+      "pickErrorTitle": "Sélection des photos impossible",
+      "pickErrorBody": "Essayez de sélectionner les photos à nouveau.",
+      "label": "Photos",
+      "hint": "Vous pouvez sélectionner jusqu’à {{count}} photos.",
+      "pick": "Choisir une photo",
+      "change": "Changer les photos",
+      "notSelected": "Aucune photo choisie",
+      "selectedCount": "{{count}} photos sélectionnées",
+      "clearAll": "Tout retirer",
+      "uploadFailedTitle": "Envoi des photos impossible",
+      "uploadFailedBody": "Vérifiez la connexion et réessayez. Les photos choisies sont conservées.",
+      "selectedCount_one": "{{count}} photos sélectionnées",
+      "selectedCount_other": "{{count}} photos sélectionnées"
+    },
+    "praise": {
+      "missingFriendTitle": "Choisissez un ami",
+      "missingFriendBody": "Saisissez le nom ou l’identifiant d’un ami.",
+      "missingMessageTitle": "Ajoutez un message",
+      "missingMessageBody": "Écrivez un court message d’éloges.",
+      "successBody": "Vos éloges ont été publiés dans le fil.",
+      "screenTitle": "Partager des éloges",
+      "description": "Écrivez un court message pour apprécier un ami.",
+      "friendFallback": "votre ami",
+      "friendLabel": "Ami",
+      "friendPlaceholder": "Nom ou identifiant d’un ami",
+      "categoryLabel": "Catégorie",
+      "messageLabel": "Message court",
+      "messagePlaceholder": "Exemple : ton énergie a fait du bien à tout le monde.",
+      "submit": "Publier les éloges",
+      "badge": "Éloges",
+      "previewEmptyMessage": "Votre message d’éloges apparaîtra ici.",
+      "previewFriendHint": "L’ami choisi recevra une notification.",
+      "categories": {
+        "kindness": "Gentillesse",
+        "success": "Réussite",
+        "support": "Soutien",
+        "energy": "Énergie",
+        "creativity": "Créativité",
+        "leadership": "Leadership"
+      },
+      "successTitle": "Succès",
+      "previewMessageLabel": "Message court",
+      "categoryFallback": "Éloges",
+      "tab": "Éloges",
+      "feedTitle": "Éloges pour {{friend}}",
+      "previewTitle": "Éloges pour {{friend}}"
     }
   },
   "tasks": {
@@ -505,7 +585,12 @@
     "infoTitle": "À propos du partage externe",
     "infoBody": "Le partage est simulé dans cette version.",
     "shareAllTitle": "Partager sur tous les comptes",
-    "shareAllBody": "Le partage est simulé."
+    "shareAllBody": "Le partage est simulé.",
+    "instagramQuestion": "Où partager sur Instagram ?",
+    "instagramStory": "Story",
+    "instagramFeed": "Publication",
+    "instagramDirect": "Message privé",
+    "nativeShareNote": "Terminez le partage dans l’application choisie."
   },
   "share": {
     "requireAccounts": {
@@ -523,7 +608,8 @@
     "tasks": "Tâches",
     "profile": "Profil",
     "logout": "Se déconnecter",
-    "messages": "Messages"
+    "messages": "Messages",
+    "notifications": "Notifications"
   },
   "feed": {
     "guestName": "invité",
@@ -548,13 +634,19 @@
     },
     "post": {
       "genericTitle": "Partage",
-      "genericName": "Publication"
+      "genericName": "Publication",
+      "showLess": "Voir moins",
+      "readMore": "Lire la suite"
     },
     "badges": {
       "taskCard": "Carte de tâche"
     },
     "external": {
-      "badge": "Partage externe"
+      "badge": "Partage externe",
+      "videoTitle": "Vidéo partagée",
+      "imagesTitle": "Photos partagées",
+      "linkTitle": "Lien partagé",
+      "genericTitle": "Partage externe"
     },
     "labels": {
       "descriptionPrefix": "Description :"
@@ -577,12 +669,16 @@
       "noAccountsTitle": "Connecte d’abord tes comptes",
       "noAccountsBody": "Pour partager sur des plateformes externes, tu dois d’abord connecter tes comptes.",
       "goProfileTitle": "Connecte tes comptes",
-      "goProfileBody": "Sur l’écran Profil, utilise la section « Connecter mes comptes » pour ajouter tes comptes externes."
+      "goProfileBody": "Sur l’écran Profil, utilise la section « Connecter mes comptes » pour ajouter tes comptes externes.",
+      "successMessage": "Terminez le partage sur {{platform}}.",
+      "successTitle": "Succès"
     },
     "video": {
       "info": "📹 Une vidéo est planifiée avec cette carte.",
       "watch": "Regarder la vidéo",
-      "sheetTitlePrefix": "Carte avec vidéo :"
+      "sheetTitlePrefix": "Carte avec vidéo :",
+      "missing": "Aucune vidéo valide dans cette publication.",
+      "closeInline": "Fermer la vidéo"
     },
     "comments": {
       "offLabel": "Commentaires désactivés",
@@ -614,7 +710,9 @@
       "close": "Fermer",
       "addedComment": "Tu as ajouté un commentaire à la publication « {{title}} ».",
       "reported": "You reported the post “{{title}}”.",
-      "blocked": "You blocked {{author}}."
+      "blocked": "You blocked {{author}}.",
+      "generic": "Vous avez une nouvelle notification.",
+      "shared": "Partagé sur {{platform}}."
     },
     "freeVideo": {
       "title": "Vidéo",
@@ -628,7 +726,9 @@
       "delete": "Supprimer la carte",
       "noPermission": "Cette carte ne t’appartient pas. Tu ne peux pas la supprimer.",
       "report": "Report",
-      "blockUser": "Block User"
+      "blockUser": "Block User",
+      "openComments": "Afficher les commentaires",
+      "closeComments": "Masquer les commentaires"
     },
     "time": {
       "justNow": "à l’instant",
@@ -675,7 +775,27 @@
       "emptyDate": "Aucune publication à afficher pour cette date.",
       "empty": "Aucune publication à afficher.",
       "loadingOlder": "Chargement des anciennes publications..."
-    }
+    },
+    "likes": {
+      "title": "Mentions J’aime",
+      "loading": "Chargement des mentions J’aime…",
+      "detailNotAvailable": "Le nombre est disponible, mais pas encore la liste.",
+      "empty": "Aucune mention J’aime.",
+      "userFallback": "Utilisateur"
+    },
+    "repost": {
+      "notAvailableMsg": "Les publications externes ne peuvent pas être repartagées ici.",
+      "notAvailableTitle": "Partage"
+    },
+    "errors": {
+      "loadFailed": "Impossible de charger le fil. Réessayez."
+    },
+    "praise": {
+      "title": "Éloges pour {{friend}}",
+      "titleFallback": "Publication d’éloges",
+      "badge": "Éloges"
+    },
+    "reposted": "A repartagé"
   },
   "common__dup": {
     "warning": "Avertissement",
@@ -691,11 +811,16 @@
   "auth": {
     "switch": {
       "title": "Changer d’utilisateur",
-      "body": "Les champs seront effacés. E-mail/téléphone + mot de passe sont requis pour se connecter."
+      "body": "Les champs seront effacés. E-mail/téléphone + mot de passe sont requis pour se connecter.",
+      "confirmTitle": "Changer d’utilisateur",
+      "confirmBody": "Les champs seront effacés. E-mail/téléphone + mot de passe sont requis pour se connecter.",
+      "confirmNo": "Annuler",
+      "confirmYes": "Continuer"
     },
     "welcome": {
       "title": "Bienvenue 👋",
-      "subtitle": "Formulaire d’inscription pour les vrais utilisateurs."
+      "subtitle": "Formulaire d’inscription pour les vrais utilisateurs.",
+      "secondary": "Créer un compte"
     },
     "login": {
       "title": "Se connecter",
@@ -708,7 +833,12 @@
       "newHere": "Nouveau ici ? Créer un compte",
       "haveAccount": "Tu as déjà un compte ? Se connecter",
       "switchUser": "Changer d’utilisateur",
-      "backToLogin": "← Retour à la connexion"
+      "backToLogin": "← Retour à la connexion",
+      "identifierLabel": "E-mail / téléphone / identifiant",
+      "identifierRequired": "Saisissez votre e-mail ou téléphone.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "failed": "Connexion impossible. Vérifiez vos informations.",
+      "passwordLabel": "Mot de passe"
     },
     "register": {
       "subtitle": "Formulaire d’inscription pour les vrais utilisateurs.",
@@ -725,7 +855,14 @@
       "passwordHint": "Le mot de passe doit contenir au moins 8 caractères, avec majuscules/minuscules, un chiffre et un symbole.",
       "submit": "Créer un compte",
       "haveAccount": "Tu as déjà un compte ? Se connecter",
-      "cta": "Tu as déjà un compte ? Se connecter"
+      "cta": "Tu as déjà un compte ? Se connecter",
+      "requiredFields": "Le nom et l’e-mail sont obligatoires.",
+      "failed": "Impossible de créer le compte. Réessayez.",
+      "welcomeBody": "Votre compte a été créé.",
+      "passwordRequired": "Le mot de passe et sa confirmation sont obligatoires.",
+      "passwordMismatch": "Le mot de passe et sa confirmation doivent correspondre.",
+      "welcomeTitle": "Bienvenue 👋",
+      "failedTryAgain": "Impossible de créer le compte. Réessayez."
     },
     "forgot": {
       "title": "Mot de passe oublié",
@@ -742,7 +879,23 @@
       "newPasswordPlaceholder": "Nouveau mot de passe",
       "newPasswordConfirmPlaceholder": "Nouveau mot de passe (confirmation)",
       "updateButton": "Mettre à jour le mot de passe",
-      "backToLogin": "← Retour à la connexion"
+      "backToLogin": "← Retour à la connexion",
+      "emailRequired": "Saisissez votre e-mail enregistré.",
+      "phoneRequired": "Saisissez votre numéro enregistré.",
+      "codeSentBody": "Un code de vérification a été envoyé.",
+      "codeFailed": "Impossible d’envoyer le code. Réessayez.",
+      "codeMustBe6": "Le code doit contenir 6 chiffres.",
+      "passwordMin8": "Le mot de passe doit contenir au moins 8 caractères.",
+      "updatedBody": "Mot de passe mis à jour. Connectez-vous avec le nouveau.",
+      "codeSentTitle": "Code de vérification envoyé",
+      "codeRequired": "Saisis le code de vérification.",
+      "newPasswordRequired": "Le mot de passe et sa confirmation sont obligatoires.",
+      "newPasswordMismatch": "Le mot de passe et sa confirmation doivent correspondre.",
+      "updateFailed": "Impossible de mettre à jour le mot de passe.",
+      "phonePlaceholder": "5x xx xx xx"
+    },
+    "errors": {
+      "unknown": "Something went wrong."
     }
   },
   "focusNetwork": {
@@ -820,7 +973,9 @@
     "net": {
       "invalidBaseUrl": "API_BASE_URL semble invalide.",
       "onlineFetchError": "Erreur de récupération en ligne du Réseau Focus"
-    }
+    },
+    "loading": "Chargement...",
+    "friend": "Ami"
   },
   "messages": {
     "title": "Messages",
@@ -837,5 +992,230 @@
       "chat": "Impossible de charger la discussion.",
       "send": "Impossible d’envoyer le message."
     }
+  },
+  "pro": {
+    "uploadVideoLimit": "Limite vidéo : {{limit}}.",
+    "unlimited": "Illimité",
+    "chronological": "Un fil chronologique pour tous.",
+    "benefits": "Vidéos de 5 min · 20 photos · Couverture · Badge V · Sans publicité · Créer des chaînes",
+    "storeUnavailable": "Les abonnements ne sont pas encore disponibles.",
+    "actionFailed": "Action impossible. Réessayez.",
+    "giftActive": "Abonnement offert actif",
+    "lifetime": "À vie",
+    "renewal": "Accès payé jusqu’au",
+    "monthly": "Abonnement mensuel",
+    "yearly": "Abonnement annuel",
+    "termsLink": "Conditions d’utilisation",
+    "privacyLink": "Politique de confidentialité",
+    "terms": "Renouvellement automatique sauf résiliation dans votre compte de boutique. Le prix local et la durée sont affichés avant paiement. Aucun essai gratuit.",
+    "restore": "Restaurer les achats",
+    "manage": "Gérer l’abonnement",
+    "cover": "Choisir une couverture",
+    "removeCover": "Retirer la couverture",
+    "gift": "Offrir Pro",
+    "userId": "Identifiant du bénéficiaire",
+    "days": "jours",
+    "customDate": "Choisir la date de fin",
+    "grant": "Accorder Pro",
+    "revoke": "Retirer le cadeau Pro",
+    "giftSaved": "Cadeau mis à jour. Les abonnements payants restent inchangés.",
+    "photoLimit": "Vous pouvez partager jusqu’à {{count}} photos.",
+    "postFailed": "Publication impossible. Votre contenu reste dans le formulaire. Réessayez."
+  },
+  "chains": {
+    "nav": "Chaînes",
+    "title": "Lancez l’idée. Qu’elle devienne Viral.",
+    "subtitle": "Participation gratuite. Création avec Pro. Trois invitations par membre.",
+    "invite": "Coller le lien d’invitation",
+    "joinInvite": "Rejoindre sur invitation",
+    "start": "Créer une chaîne",
+    "name": "Nom de la chaîne",
+    "description": "Que feront les participants ?",
+    "endDate": "Fin AAAA-MM-JJ (facultatif)",
+    "private": "Sur invitation uniquement",
+    "proRequired": "Rejoindre est gratuit. Créer nécessite Pro.",
+    "refresh": "Actualiser les chaînes",
+    "archived": "Archivées",
+    "remaining": "Invitations restantes",
+    "members": "participants",
+    "join": "Rejoindre",
+    "share": "Partager l’invitation",
+    "archive": "Archiver la chaîne",
+    "failed": "Impossible de charger ou modifier les chaînes. Réessayez.",
+    "target": "Objectif de participants (2–1 000 000)",
+    "targetHint": "Créateur inclus. L’objectif atteint rend la chaîne réussie.",
+    "explore": "Découvrir les chaînes",
+    "search": "Rechercher des chaînes",
+    "filters": "Filtres",
+    "active": "Actives",
+    "successful": "Réussies",
+    "joined": "Rejointes",
+    "all": "Toutes",
+    "sortLabel": "Trier par",
+    "sort": {
+      "newest": "Plus récentes",
+      "oldest": "Plus anciennes",
+      "members": "Plus de participants"
+    },
+    "since": "Depuis AAAA-MM-JJ",
+    "until": "Jusqu’au AAAA-MM-JJ",
+    "minMembers": "Participants minimum",
+    "resetFilters": "Réinitialiser les filtres",
+    "memberCount": "{{count}} participants",
+    "progress": "{{current}} / {{target}} personnes",
+    "empty": "Aucune chaîne ne correspond.",
+    "loadMore": "Charger plus",
+    "filterError": "Vérifiez les filtres et la connexion, puis réessayez.",
+    "joinFailed": "Impossible de rejoindre. La chaîne est peut-être fermée.",
+    "errors": {
+      "active-chain-exists": "Vous avez déjà une chaîne active.",
+      "chain-cooldown": "Attendez sept jours après le lancement précédent.",
+      "invite-limit": "Les trois invitations ont été utilisées.",
+      "invite-required": "Une invitation valide est nécessaire.",
+      "pro-required": "Créer une chaîne nécessite Pro.",
+      "chain-not-available": "Cette chaîne n’est plus disponible.",
+      "invalid-chain": "Vérifiez le nom, l’objectif et les dates.",
+      "retry-request": "Les données ont changé. Réessayez.",
+      "rules-required": "J’accepte les règles et la responsabilité du contenu de cette chaîne.",
+      "proof-required": "Expliquez votre action (au moins 10 caractères pour un texte).",
+      "invalid-chain-media": "Échec de l’envoi. Vérifiez format, limites et connexion.",
+      "chain-media-limit": "Échec de l’envoi. Vérifiez format, limites et connexion."
+    },
+    "badges": {
+      "10": "Étincelle",
+      "50": "Déclencheur",
+      "100": "Maître des chaînes",
+      "500": "Pionnier Viral",
+      "1000": "Ambassadeur Viral",
+      "10000": "Légende Viral",
+      "100000": "Phénomène Viral",
+      "1000000": "Icône Viral"
+    }
+  },
+  "bridge": {
+    "title": "Passerelle Viral",
+    "subtitle": "Vos chaînes choisies. Visibles uniquement par vous.",
+    "deviceHint": "YouTube · Les choix sont enregistrés sur cet appareil.",
+    "notConfigured": "La connexion YouTube n’est pas encore activée.",
+    "invalidChannel": "Saisissez un identifiant ou un lien YouTube valide.",
+    "failed": "Connexion impossible. Réessayez.",
+    "readFailed": "Impossible de lire les chaînes enregistrées.",
+    "limit": "Vous pouvez ajouter jusqu’à 10 chaînes.",
+    "channel": "Chaîne YouTube",
+    "add": "Ajouter une chaîne",
+    "remove": "Retirer",
+    "saveFailed": "Enregistrement impossible.",
+    "openFailed": "Impossible d’ouvrir le lien.",
+    "open": "Ouvrir sur YouTube",
+    "empty": "Aucune publication.",
+    "loading": "Chargement des publications…"
+  },
+  "age": {
+    "title": "Vérification d’âge : {{minAge}}+",
+    "subtitle": "Saisissez votre date de naissance pour continuer.",
+    "hint": "Naissance : AAAA-MM-JJ",
+    "invalid": "Saisissez une date valide au format AAAA-MM-JJ.",
+    "privacy": "Utilisé uniquement pour vérifier votre âge.",
+    "restricted": "Accès restreint",
+    "restrictedBody": "Vous devez avoir au moins {{minAge}} ans pour utiliser Viral."
+  },
+  "terms": {
+    "title": "Conditions d’utilisation et règles communautaires",
+    "subtitle": "Acceptez les règles suivantes pour continuer.",
+    "rulesTitle": "Règles communautaires",
+    "rulesBody": "Viral ne tolère ni harcèlement, discours haineux, nudité, exploitation, menaces, apologie de la violence, activités illégales, spam, fraude ou comportements abusifs.",
+    "reportTitle": "Signalement et blocage",
+    "reportBody": "Vous pouvez signaler du contenu et bloquer des utilisateurs. Leur contenu est masqué dans votre fil.",
+    "moderationTitle": "Modération",
+    "moderationBody": "Les contenus et comptes signalés sont examinés. Les contenus inappropriés peuvent être supprimés et les comptes abusifs suspendus ou fermés.",
+    "accountTitle": "Compte et responsabilité",
+    "accountBody": "Vous êtes responsable de vos publications. Ne publiez pas de contenu nuisible, trompeur, illégal ou portant atteinte aux droits. Les comptes en infraction peuvent être restreints ou supprimés.",
+    "footnote": "En choisissant Accepter et continuer, vous acceptez ces conditions et règles communautaires.",
+    "accept": "Accepter et continuer"
+  },
+  "logs": {
+    "title": "Partages Instagram",
+    "subtitle": "Demandes envoyées depuis Viral pour Instagram.",
+    "noCaption": "Aucune légende",
+    "empty": "Aucun historique de partage.",
+    "refresh": "Actualiser"
+  },
+  "connections": {
+    "description": "Gérez les comptes externes connectés à Viral."
+  },
+  "api": {
+    "session": "Session non vérifiée. Reconnectez-vous.",
+    "notFound": "L’élément demandé est introuvable.",
+    "timeout": "Le délai est dépassé. Réessayez."
+  },
+  "update": {
+    "title": "Mise à jour disponible",
+    "body": "Une nouvelle version est disponible. Mettez à jour pour continuer.",
+    "action": "Mettre à jour"
+  },
+  "chainFlow": {
+    "details": "Voir la chaîne",
+    "proofType": "Preuve requise",
+    "text": "Récit écrit",
+    "photo": "Photo",
+    "video": "Vidéo",
+    "goal": "Objectif de réalisations (2–1 000 000)",
+    "progress": "{{count}} réalisations validées / objectif {{target}}",
+    "successHint": "Rejoindre ne compte pas comme réalisation. Chaque personne compte une fois après validation de sa preuve.",
+    "joinConsent": "J’ai lu toute la tâche et compris les exigences.",
+    "confirmJoin": "Confirmer ma participation",
+    "submitProof": "Envoyer une preuve",
+    "proofText": "Expliquez votre action (au moins 10 caractères pour un texte).",
+    "proofConsent": "J’ai réalisé la tâche. Ma preuve est personnelle, sincère et conforme aux règles.",
+    "rules": "Contenus sexuels, violence, contenus politiques, haine et tâches dangereuses ou illégales sont interdits. Respectez la vie privée et le consentement. Le créateur répond du contenu. Publication après validation.",
+    "ownerConsent": "J’accepte les règles et la responsabilité du contenu de cette chaîne.",
+    "launchMedia": "Photo ou vidéo de lancement (facultatif)",
+    "pendingHint": "La chaîne et sa carte apparaîtront après validation.",
+    "pending": "En attente de validation",
+    "approved": "Validé",
+    "rejected": "Refusé",
+    "reviewQueue": "Modération des chaînes",
+    "reviewReason": "Motif du refus ou retrait",
+    "reviewHint": "Lisez tout le texte, examinez chaque photo et toute la vidéo. Vérifiez les règles et la tâche. Pas d’auto-validation.",
+    "approve": "Valider",
+    "reject": "Refuser / retirer",
+    "reviewError": "Échec de la validation. Vérifiez le motif ; aucune auto-validation.",
+    "launchCard": "Une nouvelle chaîne commence ici",
+    "joinCard": "A rejoint · tâche encore à réaliser",
+    "completeCard": "Tâche réalisée · preuve validée",
+    "focusOnly": "Visible au participant et à son réseau Focus.",
+    "reportReason": "Décrivez le problème de cette chaîne",
+    "mediaLimits": "Limite : {{photos}} photos ou une vidéo de {{seconds}} secondes.",
+    "mediaError": "Échec de l’envoi. Vérifiez format, limites et connexion."
+  },
+  "ads": {
+    "sponsored": "Publicité",
+    "learnMore": "En savoir plus",
+    "play": "Lire la vidéo publicitaire",
+    "linkError": "Impossible d’ouvrir le lien.",
+    "manage": "Gestion des publicités",
+    "managementHint": "Seules les publicités actives dans leurs dates apparaissent après 7 publications. Pro reste sans publicité. Aucune campagne, aucune publicité.",
+    "brand": "Marque / entreprise",
+    "title": "Titre de publicité",
+    "body": "Texte publicitaire",
+    "url": "Lien de destination (HTTPS)",
+    "mediaHint": "Facultatif : une photo ou vidéo de 30 secondes maximum, cadre 16:9.",
+    "startsAt": "Début AAAA-MM-JJ (facultatif)",
+    "endsAt": "Fin AAAA-MM-JJ (facultatif)",
+    "active": "Diffusion activée",
+    "draft": "En pause / brouillon",
+    "empty": "Aucune campagne pour le moment.",
+    "edit": "Modifier",
+    "preview": "Aperçu",
+    "pause": "Mettre en pause",
+    "publish": "Diffuser",
+    "saveError": "Échec de l’enregistrement. Vérifiez les champs, HTTPS, dates et limites."
+  },
+  "googleAds": {
+    "privacy": "Confidentialité publicitaire",
+    "privacyError": "Impossible d’ouvrir les préférences. Réessayez.",
+    "testPreview": "Aperçu de publicité test Google",
+    "testNotice": "Publicité test Google. Aucun placement payant ni revenu.",
+    "noFill": "Publicité test indisponible. Vérifiez la connexion et rouvrez l’aperçu."
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, BackHandler } from 'react-native';
 
@@ -6,6 +7,7 @@ type Props = {
 };
 
 const AccessRestrictedScreen: React.FC<Props> = ({ minAge = 16 }) => {
+  const { t } = useTranslation();
   const handleClose = () => {
     // Android'de uygulamayı kapatır. iOS'ta BackHandler çalışmayabilir ama sorun değil.
     try {
@@ -16,13 +18,13 @@ const AccessRestrictedScreen: React.FC<Props> = ({ minAge = 16 }) => {
   return (
     <View style={styles.root}>
       <View style={styles.card}>
-        <Text style={styles.title}>Erişim Kısıtlı</Text>
+        <Text style={styles.title}>{t('age.restricted')}</Text>
         <Text style={styles.subtitle}>
-          Bu uygulama {minAge}+ kullanıcılar içindir. Yaşın uygun değilse devam edemezsin.
+          {t('age.restrictedBody', { minAge })}
         </Text>
 
         <TouchableOpacity style={styles.btn} onPress={handleClose}>
-          <Text style={styles.btnText}>Kapat</Text>
+          <Text style={styles.btnText}>{t('common.close')}</Text>
         </TouchableOpacity>
       </View>
     </View>

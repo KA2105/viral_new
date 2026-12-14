@@ -12,18 +12,44 @@
     "loading": "加载中...",
     "warning": "警告",
     "error": "错误",
-    "success": "成功"
+    "success": "成功",
+    "retry": "重试",
+    "share": "分享",
+    "required": "请填写必填项。"
   },
   "onboarding": {
     "language": {
       "title": "选择语言",
       "subtitle": "选择你的语言以继续",
-      "hint": "你可以稍后在个人资料页面更改语言。"
+      "hint": "你可以稍后在个人资料页面更改语言。",
+      "error": "无法更改语言，请重试。"
     },
     "buttons": {
       "skip": "跳过",
       "next": "下一步",
       "start": "开始"
+    },
+    "slides": {
+      "1": {
+        "title": "通过任务不断进步",
+        "body": "创建或领取任务，完成后分享你的进展。"
+      },
+      "2": {
+        "title": "分享照片和视频",
+        "body": "点击+分享时刻。免费版：5张照片、30秒视频；Pro：20张照片、5分钟视频。"
+      },
+      "3": {
+        "title": "连接与分享",
+        "body": "连接外部账户，并在所选应用中完成分享。"
+      },
+      "4": {
+        "title": "发起一场Viral接力",
+        "body": "发现接力并免费加入，Pro可发起接力并设定参与人数目标。"
+      },
+      "5": {
+        "title": "你的动态，由你选择",
+        "body": "无算法的时间顺序动态，在Focus中自主选择关注的人。"
+      }
     }
   },
   "profile": {
@@ -61,7 +87,9 @@
       "saveSuccess": "个人资料已更新。",
       "savedLocalButBackendFailed": "Profile was saved, but it could not be written to the server.",
       "passwordChangeFailed": "无法更新密码。",
-      "passwordChangeSuccess": "你的密码已更新。"
+      "passwordChangeSuccess": "你的密码已更新。",
+      "invalidHandle": "用户名：3至24个字母、数字、下划线或句点。",
+      "codeSendFailed": "验证码发送失败，请重试。"
     },
     "verify": {
       "sectionTitle": "手机号验证",
@@ -211,7 +239,10 @@
       "proInfoTitle": "Viral Pro",
       "proInfoBody": "你目前处于 Pro 功能的规划阶段。随着接近上线，你会进一步规划 Pro 和长视频支持。🚀",
       "pickErrorTitle": "无法选择视频",
-      "pickErrorBody": "选择视频时发生错误，请重试。"
+      "pickErrorBody": "选择视频时发生错误，请重试。",
+      "dynamicLimitBody": "此账户支持时长不超过{{limit}}的视频。",
+      "uploadFailedTitle": "视频上传失败",
+      "uploadFailedBody": "请检查网络后重试，所选视频已保留。"
     },
     "share": {
       "plannedLabel": "计划分享",
@@ -234,7 +265,8 @@
       "plannedLabel": "计划分享：",
       "videoLabel": "📹 视频：{{label}}",
       "videoFallback": "已选择视频",
-      "noTaskSelected": "尚未选择任务"
+      "noTaskSelected": "尚未选择任务",
+      "imagesLabel": "已添加{{count}}张照片"
     },
     "submit": {
       "creating": "正在创建…",
@@ -247,6 +279,54 @@
       "successTitle": "成功",
       "successTaskBody": "任务卡片已分享到动态。",
       "successFreeBody": "你的自由分享卡片已添加到动态。"
+    },
+    "images": {
+      "pickErrorTitle": "无法选择照片",
+      "pickErrorBody": "请重新选择照片。",
+      "label": "照片",
+      "hint": "最多可选择{{count}}张照片。",
+      "pick": "选择照片",
+      "change": "更换照片",
+      "notSelected": "未选择照片",
+      "selectedCount": "已选择{{count}}张照片",
+      "clearAll": "清除全部",
+      "uploadFailedTitle": "照片上传失败",
+      "uploadFailedBody": "请检查网络后重试，所选照片已保留。",
+      "selectedCount_one": "已选择{{count}}张照片",
+      "selectedCount_other": "已选择{{count}}张照片"
+    },
+    "praise": {
+      "missingFriendTitle": "请选择好友",
+      "missingFriendBody": "请输入好友姓名或用户名。",
+      "missingMessageTitle": "请添加留言",
+      "missingMessageBody": "请写一段简短的赞扬。",
+      "successBody": "赞扬已发布到动态。",
+      "screenTitle": "分享赞扬",
+      "description": "写一段简短的话，表达对好友的欣赏。",
+      "friendFallback": "你的好友",
+      "friendLabel": "好友",
+      "friendPlaceholder": "好友姓名或用户名",
+      "categoryLabel": "类别",
+      "messageLabel": "简短留言",
+      "messagePlaceholder": "例如：你今天的活力感染了大家。",
+      "submit": "发布赞扬",
+      "badge": "赞扬",
+      "previewEmptyMessage": "你的赞扬将显示在这里。",
+      "previewFriendHint": "所选好友将收到通知。",
+      "categories": {
+        "kindness": "善意",
+        "success": "成就",
+        "support": "支持",
+        "energy": "活力",
+        "creativity": "创意",
+        "leadership": "领导力"
+      },
+      "successTitle": "成功",
+      "previewMessageLabel": "简短留言",
+      "categoryFallback": "赞扬",
+      "tab": "赞扬",
+      "feedTitle": "对{{friend}}的赞扬",
+      "previewTitle": "对{{friend}}的赞扬"
     }
   },
   "tasks": {
@@ -505,7 +585,12 @@
     "infoTitle": "关于分享",
     "infoBody": "分享为模拟。",
     "shareAllTitle": "全部分享",
-    "shareAllBody": "模拟分享。"
+    "shareAllBody": "模拟分享。",
+    "instagramQuestion": "分享到Instagram的哪里？",
+    "instagramStory": "快拍",
+    "instagramFeed": "帖子",
+    "instagramDirect": "私信",
+    "nativeShareNote": "请在所选应用中完成分享。"
   },
   "share": {
     "requireAccounts": {
@@ -523,7 +608,8 @@
     "tasks": "任务",
     "profile": "个人资料",
     "logout": "退出登录",
-    "messages": "消息"
+    "messages": "消息",
+    "notifications": "通知"
   },
   "feed": {
     "guestName": "访客",
@@ -548,13 +634,19 @@
     },
     "post": {
       "genericTitle": "分享",
-      "genericName": "帖子"
+      "genericName": "帖子",
+      "showLess": "收起",
+      "readMore": "展开"
     },
     "badges": {
       "taskCard": "任务卡片"
     },
     "external": {
-      "badge": "外部分享"
+      "badge": "外部分享",
+      "videoTitle": "分享的视频",
+      "imagesTitle": "分享的照片",
+      "linkTitle": "分享的链接",
+      "genericTitle": "外部分享"
     },
     "labels": {
       "descriptionPrefix": "说明："
@@ -577,12 +669,16 @@
       "noAccountsTitle": "请先连接你的账号",
       "noAccountsBody": "要在外部平台分享，你需要先连接账号。",
       "goProfileTitle": "连接你的账号",
-      "goProfileBody": "在“个人资料”页面的“连接我的账号”部分添加外部账号。"
+      "goProfileBody": "在“个人资料”页面的“连接我的账号”部分添加外部账号。",
+      "successMessage": "请在{{platform}}完成分享。",
+      "successTitle": "成功"
     },
     "video": {
       "info": "📹 此卡片包含一个计划中的视频。",
       "watch": "观看视频",
-      "sheetTitlePrefix": "带视频的卡片："
+      "sheetTitlePrefix": "带视频的卡片：",
+      "missing": "此动态中没有有效视频。",
+      "closeInline": "关闭视频"
     },
     "comments": {
       "offLabel": "评论已关闭",
@@ -614,7 +710,9 @@
       "close": "关闭",
       "addedComment": "你给“{{title}}”这条帖子添加了一条评论。",
       "reported": "You reported the post “{{title}}”.",
-      "blocked": "You blocked {{author}}."
+      "blocked": "You blocked {{author}}.",
+      "generic": "你有一条新通知。",
+      "shared": "已分享到{{platform}}。"
     },
     "freeVideo": {
       "title": "视频",
@@ -628,7 +726,9 @@
       "delete": "删除卡片",
       "noPermission": "这张卡不属于你，你无法删除。",
       "report": "Report",
-      "blockUser": "Block User"
+      "blockUser": "Block User",
+      "openComments": "打开评论",
+      "closeComments": "关闭评论"
     },
     "time": {
       "justNow": "刚刚",
@@ -675,7 +775,27 @@
       "emptyDate": "该日期没有可显示的帖子。",
       "empty": "没有可显示的帖子。",
       "loadingOlder": "正在加载更早的帖子..."
-    }
+    },
+    "likes": {
+      "title": "点赞用户",
+      "loading": "正在加载点赞…",
+      "detailNotAvailable": "可查看数量，但用户列表暂不可用。",
+      "empty": "暂无点赞。",
+      "userFallback": "用户"
+    },
+    "repost": {
+      "notAvailableMsg": "外部帖子无法在此转发。",
+      "notAvailableTitle": "分享"
+    },
+    "errors": {
+      "loadFailed": "动态加载失败，请重试。"
+    },
+    "praise": {
+      "title": "对{{friend}}的赞扬",
+      "titleFallback": "赞扬动态",
+      "badge": "赞扬"
+    },
+    "reposted": "转发了"
   },
   "common__dup": {
     "warning": "警告",
@@ -691,11 +811,16 @@
   "auth": {
     "switch": {
       "title": "切换用户",
-      "body": "将清空输入内容。登录需要邮箱/手机号 + 密码。"
+      "body": "将清空输入内容。登录需要邮箱/手机号 + 密码。",
+      "confirmTitle": "切换用户",
+      "confirmBody": "将清空输入内容。登录需要邮箱/手机号 + 密码。",
+      "confirmNo": "取消",
+      "confirmYes": "继续"
     },
     "welcome": {
       "title": "欢迎 👋",
-      "subtitle": "真实用户注册表单。"
+      "subtitle": "真实用户注册表单。",
+      "secondary": "创建账号"
     },
     "login": {
       "title": "登录",
@@ -708,7 +833,12 @@
       "newHere": "新用户？创建账号",
       "haveAccount": "已有账号？登录",
       "switchUser": "切换用户",
-      "backToLogin": "← 返回登录页面"
+      "backToLogin": "← 返回登录页面",
+      "identifierLabel": "邮箱 / 手机号 / 用户名",
+      "identifierRequired": "请输入邮箱或手机号。",
+      "passwordRequired": "请输入密码。",
+      "failed": "登录失败，请检查账户信息。",
+      "passwordLabel": "密码"
     },
     "register": {
       "subtitle": "真实用户注册表单。",
@@ -725,7 +855,14 @@
       "passwordHint": "密码至少 8 位，并包含大小写字母、数字和符号。",
       "submit": "创建账号",
       "haveAccount": "已有账号？登录",
-      "cta": "已有账号？登录"
+      "cta": "已有账号？登录",
+      "requiredFields": "姓名和邮箱为必填项。",
+      "failed": "无法创建账户，请重试。",
+      "welcomeBody": "账户已创建。",
+      "passwordRequired": "密码和确认密码为必填项。",
+      "passwordMismatch": "密码和确认密码必须一致。",
+      "welcomeTitle": "欢迎 👋",
+      "failedTryAgain": "无法创建账户，请重试。"
     },
     "forgot": {
       "title": "忘记密码",
@@ -742,7 +879,23 @@
       "newPasswordPlaceholder": "新密码",
       "newPasswordConfirmPlaceholder": "新密码（确认）",
       "updateButton": "更新密码",
-      "backToLogin": "← 返回登录"
+      "backToLogin": "← 返回登录",
+      "emailRequired": "请输入注册邮箱。",
+      "phoneRequired": "请输入注册手机号。",
+      "codeSentBody": "验证码已发送。",
+      "codeFailed": "验证码发送失败，请重试。",
+      "codeMustBe6": "验证码必须为6位数字。",
+      "passwordMin8": "密码至少需要8个字符。",
+      "updatedBody": "密码已更新，请使用新密码登录。",
+      "codeSentTitle": "验证码已发送",
+      "codeRequired": "请输入验证码。",
+      "newPasswordRequired": "密码和确认密码为必填项。",
+      "newPasswordMismatch": "密码和确认密码必须一致。",
+      "updateFailed": "无法更新密码。",
+      "phonePlaceholder": "5x xx xx xx"
+    },
+    "errors": {
+      "unknown": "Something went wrong."
     }
   },
   "focusNetwork": {
@@ -820,7 +973,9 @@
     "net": {
       "invalidBaseUrl": "API_BASE_URL 看起来无效。",
       "onlineFetchError": "专注网络在线获取错误"
-    }
+    },
+    "loading": "加载中...",
+    "friend": "好友"
   },
   "messages": {
     "title": "消息",
@@ -837,5 +992,230 @@
       "chat": "无法加载聊天。",
       "send": "无法发送消息。"
     }
+  },
+  "pro": {
+    "uploadVideoLimit": "视频时长限制：{{limit}}。",
+    "unlimited": "不限",
+    "chronological": "所有人都可按时间顺序浏览动态。",
+    "benefits": "5分钟视频 · 20张照片 · 封面 · V徽章 · 无广告 · 发起接力",
+    "storeUnavailable": "订阅暂不可用。",
+    "actionFailed": "操作未完成，请重试。",
+    "giftActive": "赠送会员已生效",
+    "lifetime": "永久",
+    "renewal": "付费有效期至",
+    "monthly": "月度订阅",
+    "yearly": "年度订阅",
+    "termsLink": "使用条款",
+    "privacyLink": "隐私政策",
+    "terms": "除非在应用商店账户中取消，否则将自动续订。付款前商店会显示最终本地价格和期限。无免费试用。",
+    "restore": "恢复购买",
+    "manage": "管理订阅",
+    "cover": "选择个人封面",
+    "removeCover": "移除封面",
+    "gift": "赠送Pro会员",
+    "userId": "接收者用户ID",
+    "days": "天",
+    "customDate": "选择到期日期",
+    "grant": "授予Pro",
+    "revoke": "撤回赠送的Pro",
+    "giftSaved": "赠送会员已更新，付费订阅未改变。",
+    "photoLimit": "最多可分享{{count}}张照片。",
+    "postFailed": "发布失败，内容仍保留在表单中，请重试。"
+  },
+  "chains": {
+    "nav": "接力",
+    "title": "由你发起，让它Viral起来",
+    "subtitle": "免费加入，Pro可发起，每位成员可邀请三人。",
+    "invite": "粘贴邀请链接",
+    "joinInvite": "通过邀请加入",
+    "start": "发起接力",
+    "name": "接力名称",
+    "description": "参与者要做什么？",
+    "endDate": "结束日期YYYY-MM-DD（可选）",
+    "private": "仅限邀请",
+    "proRequired": "加入免费，发起需Pro。",
+    "refresh": "刷新接力",
+    "archived": "已归档",
+    "remaining": "剩余邀请",
+    "members": "位参与者",
+    "join": "加入",
+    "share": "分享邀请",
+    "archive": "归档接力",
+    "failed": "无法加载或更新接力，请重试。",
+    "target": "参与人数目标（2–1,000,000）",
+    "targetHint": "包含发起者，达到目标后接力标记为成功。",
+    "explore": "发现接力",
+    "search": "搜索接力",
+    "filters": "筛选",
+    "active": "进行中",
+    "successful": "已成功",
+    "joined": "已加入",
+    "all": "全部",
+    "sortLabel": "排序",
+    "sort": {
+      "newest": "最新优先",
+      "oldest": "最早优先",
+      "members": "参与人数最多"
+    },
+    "since": "起始YYYY-MM-DD",
+    "until": "截止YYYY-MM-DD",
+    "minMembers": "最少参与人数",
+    "resetFilters": "重置筛选",
+    "memberCount": "{{count}}位参与者",
+    "progress": "{{current}} / {{target}}人",
+    "empty": "没有符合筛选条件的接力。",
+    "loadMore": "加载更多",
+    "filterError": "请检查筛选条件和网络后重试。",
+    "joinFailed": "无法加入，接力可能已结束。",
+    "errors": {
+      "active-chain-exists": "你已有一个进行中的接力。",
+      "chain-cooldown": "请在上次发起七天后再试。",
+      "invite-limit": "三个邀请名额均已使用。",
+      "invite-required": "需要有效邀请。",
+      "pro-required": "发起接力需要Pro。",
+      "chain-not-available": "该接力已无法加入。",
+      "invalid-chain": "请检查名称、目标和日期。",
+      "retry-request": "数据已变化，请重试。",
+      "rules-required": "我接受规则并承担此接力内容的责任。",
+      "proof-required": "说明你做了什么（文字证明至少 10 个字符）。",
+      "invalid-chain-media": "上传失败。请检查格式、会员限额和连接。",
+      "chain-media-limit": "上传失败。请检查格式、会员限额和连接。"
+    },
+    "badges": {
+      "10": "火花",
+      "50": "点燃者",
+      "100": "接力大师",
+      "500": "Viral先锋",
+      "1000": "Viral大使",
+      "10000": "Viral传奇",
+      "100000": "Viral风云人物",
+      "1000000": "Viral偶像"
+    }
+  },
+  "bridge": {
+    "title": "Viral桥梁",
+    "subtitle": "你选择的频道，仅自己可见。",
+    "deviceHint": "YouTube · 频道选择保存在此设备。",
+    "notConfigured": "YouTube连接尚未启用。",
+    "invalidChannel": "请输入有效的YouTube用户名或频道链接。",
+    "failed": "无法连接，请重试。",
+    "readFailed": "无法读取已保存的频道。",
+    "limit": "最多可添加10个频道。",
+    "channel": "YouTube频道",
+    "add": "添加频道",
+    "remove": "移除",
+    "saveFailed": "无法保存。",
+    "openFailed": "无法打开链接。",
+    "open": "在YouTube中打开",
+    "empty": "暂无内容。",
+    "loading": "正在加载内容…"
+  },
+  "age": {
+    "title": "年龄验证：{{minAge}}岁以上",
+    "subtitle": "请输入出生日期以继续。",
+    "hint": "出生日期：YYYY-MM-DD",
+    "invalid": "请输入有效日期，格式为YYYY-MM-DD。",
+    "privacy": "仅用于验证年龄。",
+    "restricted": "访问受限",
+    "restrictedBody": "使用Viral需年满{{minAge}}岁。"
+  },
+  "terms": {
+    "title": "使用条款与社区准则",
+    "subtitle": "请接受以下规则以继续。",
+    "rulesTitle": "社区规则",
+    "rulesBody": "Viral不容忍骚扰、仇恨言论、裸露、剥削、威胁、美化暴力、违法活动、垃圾信息、欺诈或辱骂行为。",
+    "reportTitle": "举报与屏蔽",
+    "reportBody": "你可在应用中举报内容并屏蔽用户，被屏蔽用户的内容将从你的动态中隐藏。",
+    "moderationTitle": "内容管理",
+    "moderationBody": "被举报的内容和账户将接受审核。不当内容可能被移除，违规账户可能被暂停或终止。",
+    "accountTitle": "账户与责任",
+    "accountBody": "你对分享的内容负责。请勿发布有害、误导、违法或侵犯他人权利的内容。违规账户可能被限制或删除。",
+    "footnote": "点击“接受并继续”即表示你同意这些条款与社区准则。",
+    "accept": "接受并继续"
+  },
+  "logs": {
+    "title": "Instagram分享记录",
+    "subtitle": "从Viral发送的Instagram分享请求。",
+    "noCaption": "无说明",
+    "empty": "暂无分享记录。",
+    "refresh": "刷新"
+  },
+  "connections": {
+    "description": "管理连接到Viral的外部账户。"
+  },
+  "api": {
+    "session": "无法验证登录状态，请重新登录。",
+    "notFound": "未找到请求的内容。",
+    "timeout": "请求超时，请重试。"
+  },
+  "update": {
+    "title": "有可用更新",
+    "body": "新版本已发布，请更新后继续。",
+    "action": "更新"
+  },
+  "chainFlow": {
+    "details": "查看接力",
+    "proofType": "所需证明",
+    "text": "文字说明",
+    "photo": "照片",
+    "video": "视频",
+    "goal": "完成任务目标（2–1,000,000）",
+    "progress": "已核实完成 {{count}} 次 / 目标 {{target}}",
+    "successHint": "加入不算完成。每位参与者的证明获批后仅计数一次。",
+    "joinConsent": "我已阅读完整任务并了解要求。",
+    "confirmJoin": "确认参与",
+    "submitProof": "提交完成证明",
+    "proofText": "说明你做了什么（文字证明至少 10 个字符）。",
+    "proofConsent": "我已完成任务。这是本人真实、符合规则的证明。",
+    "rules": "禁止色情、暴力、政治内容、仇恨、危险或违法任务。请尊重隐私与同意。发起人对接力内容负责。内容和证明须经审核后发布。",
+    "ownerConsent": "我接受规则并承担此接力内容的责任。",
+    "launchMedia": "发起照片或视频（可选）",
+    "pendingHint": "接力及发起卡片将在审核通过后显示。",
+    "pending": "待审核",
+    "approved": "已批准",
+    "rejected": "已拒绝",
+    "reviewQueue": "接力审核",
+    "reviewReason": "拒绝或移除原因",
+    "reviewHint": "请阅读全文、检查每张照片及完整视频，确认符合任务和规则。不可审核批准自己的提交。",
+    "approve": "批准",
+    "reject": "拒绝 / 移除",
+    "reviewError": "审核失败。请检查原因，且不可批准自己的提交。",
+    "launchCard": "新的接力从这里开始",
+    "joinCard": "已加入接力 · 任务尚未完成",
+    "completeCard": "任务已完成 · 证明已核实",
+    "focusOnly": "仅参与者及其 Focus 网络可见。",
+    "reportReason": "说明此接力的问题",
+    "mediaLimits": "限额：{{photos}} 张照片或一段不超过 {{seconds}} 秒的视频。",
+    "mediaError": "上传失败。请检查格式、会员限额和连接。"
+  },
+  "ads": {
+    "sponsored": "广告",
+    "learnMore": "了解更多",
+    "play": "播放广告视频",
+    "linkError": "无法打开链接。",
+    "manage": "广告管理",
+    "managementHint": "每 7 条动态后仅显示处于有效期内的启用广告。Pro 无广告。没有可用活动时不显示广告。",
+    "brand": "品牌 / 商家",
+    "title": "广告标题",
+    "body": "广告文案",
+    "url": "目标链接（HTTPS）",
+    "mediaHint": "可选：一张照片或一段最长 30 秒的视频，以 16:9 画框显示。",
+    "startsAt": "开始日期 YYYY-MM-DD（可选）",
+    "endsAt": "结束日期 YYYY-MM-DD（可选）",
+    "active": "已启用投放",
+    "draft": "已暂停 / 草稿",
+    "empty": "暂无广告活动。",
+    "edit": "编辑",
+    "preview": "预览",
+    "pause": "暂停",
+    "publish": "启用投放",
+    "saveError": "保存失败。请检查必填项、HTTPS 链接、日期和媒体限额。"
+  },
+  "googleAds": {
+    "privacy": "广告隐私选项",
+    "privacyError": "无法打开隐私选项，请重试。",
+    "testPreview": "预览 Google 测试广告",
+    "testNotice": "Google 测试广告，并非付费投放，不产生收益。",
+    "noFill": "测试广告加载失败。请检查连接并重新打开预览。"
   }
 }

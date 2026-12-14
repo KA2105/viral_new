@@ -1,3 +1,9 @@
+import FeedAdvertisementSlot from '../components/FeedAdvertisementSlot';
+import {useGoogleAds} from '../services/googleAds';
+import {advertisingSlotAfter} from '../services/adPlacement';
+import {useAdvertisements} from '../services/advertisements';
+import ChainFeedCard from '../components/ChainFeedCard';
+import AppIcon from '../components/AppIcon';
 // src/screens/FeedScreen.tsx
 // ✅ PART 1 / 3
 
@@ -61,6 +67,9 @@ const ICON_NEXTSOSYAL = require('../assets/icons/nextsosyal.png');
 
 // 🌐 Bağlı hesaplarla paylaşım paneli
 import SharePanel from '../components/SharePanel';
+import BridgeFeed from '../components/BridgeFeed';
+import ExpandableText from '../components/ExpandableText';
+import AdaptiveImage from '../components/AdaptiveImage';
 
 type Props = {
   go: (screen: 'Feed' | 'Upload' | 'Tasks' | 'FocusNetwork' | 'Messages') => void;
@@ -176,8 +185,8 @@ const AnimatedLikeButton: React.FC<{
   return (
     <View style={{ position: 'relative', alignItems: 'center' }}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Pressable style={({ pressed }) => [styles.likeBtn, pressed && styles.likeBtnPressed]} onPress={handlePress}>
-          <Text style={styles.likeText}>👍 {Number.isFinite(likes) ? likes : 0}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Like" style={({ pressed }) => [styles.likeBtn, pressed && styles.likeBtnPressed]} onPress={handlePress}>
+          <AppIcon name="heart" color="#E5E7EF" size={21} /><Text style={styles.likeText}>{Number.isFinite(likes) ? likes : 0}</Text>
         </Pressable>
       </Animated.View>
 
@@ -350,6 +359,8 @@ const formatVideoClock = (rawSeconds: number) => {
 };
 
 export default function FeedScreen({ go }: Props) {
+  const advertisements = useAdvertisements();
+  const googleAds = useGoogleAds();
   const { t } = useTranslation();
 
   const [windowSize, setWindowSize] = useState(() => Dimensions.get('window'));
@@ -612,7 +623,9 @@ export default function FeedScreen({ go }: Props) {
 
   const allPosts: Post[] = useMemo(() => {
     const s = Array.isArray(storePosts) ? storePosts : [];
-    return [...localReposts, ...externalPosts, ...s];
+    const legacyReposts = localReposts.filter((local: any) => !s.some((remote: any) =>
+      String(remote.originalPostId || remote.repostOfId || '') === String(local.repostOfId || '') && remote.author === local.author));
+    return [...legacyReposts, ...externalPosts, ...s];
   }, [storePosts, externalPosts, localReposts]);
 
   const isExternalLocal = (p: Post) => {
@@ -842,13 +855,13 @@ export default function FeedScreen({ go }: Props) {
       <View style={styles.likeActionsWrap}>
         <AnimatedLikeButton likes={likes} onPress={() => safeLikeAndTrack(post)} />
         <Pressable
-          style={({ pressed }) => [styles.likesListBtn, pressed && styles.likesListBtnPressed]}
+          accessibilityRole="button" accessibilityLabel={t("feed.likes.title", "Beğenenler")} style={({ pressed }) => [styles.likesListBtn, pressed && styles.likesListBtnPressed]}
           onPress={(e: any) => {
             e?.stopPropagation?.();
             openLikesModal(post);
           }}
         >
-          <Text style={styles.likesListText}>👥</Text>
+          <AppIcon name="users" color="#ABB1C0" size={20} />
         </Pressable>
       </View>
     );
@@ -938,42 +951,6 @@ export default function FeedScreen({ go }: Props) {
         t('feed.repost.notAvailableMsg', 'Bu paylaşım dış kaynaktan geldiği için tekrar paylaşım kapalı.'),
       );
       return;
-    }
-
-    try {
-      const now = Date.now();
-      const localId = `repost_${now}_${Math.random().toString(16).slice(2)}`;
-      const anyP: any = p as any;
-
-      const localRepost: any = {
-        id: localId,
-        repostOfId: p.id,
-
-        author: displayName,
-
-        title: anyP.title,
-        body: anyP.body,
-        note: anyP.note,
-        videoUri: anyP.videoUri,
-        imageUris: getSafeImageUris(anyP),
-
-        isTaskCard: typeof anyP.isTaskCard === 'boolean' ? anyP.isTaskCard : true,
-        likes: 0,
-        archived: false,
-
-        createdAt: now,
-        lastSharedAt: now,
-
-        _localRepost: true,
-      };
-
-      setLocalReposts(prev => {
-        const base = Array.isArray(prev) ? prev : [];
-        const next = [localRepost as Post, ...base];
-        return next.slice(0, MAX_LOCAL_REPOSTS);
-      });
-    } catch (e) {
-      console.warn('[Feed] local repost üretilemedi:', e);
     }
 
     try {
@@ -1412,6 +1389,8 @@ export default function FeedScreen({ go }: Props) {
       const idKey = `id:${id}`;
       if (seen.has(idKey)) return false;
       seen.add(idKey);
+      // Distinct server records and reposts must never be hidden by content-only deduplication.
+      if (/^\d+$/.test(id) && Number(id) <= 2147483647) return true;
 
       const authorKey = normalizeKeyText(
         anyP?.ownerId ??
@@ -1447,6 +1426,8 @@ export default function FeedScreen({ go }: Props) {
   }, [visiblePosts]);
 
   const [filter, setFilter] = useState<FeedFilter>('all');
+  const [feedToolsExpanded, setFeedToolsExpanded] = useState(false);
+  const [bridgeVisible, setBridgeVisible] = useState(false);
 
   const filteredPosts = dedupedVisiblePosts.filter(p => {
     const anyP: any = p;
@@ -2929,7 +2910,7 @@ const closeImageViewer = () => {
                 parentId: c?.parentId ? String(c.parentId) : null,
                 authorAvatarUri: c?.authorAvatarUri ?? c?.authorAvatarUrl ?? null,
               }))
-              .filter(x => x.id && x.text);
+              .filter((x: Comment) => x.id && x.text);
 
             setCommentsByPost(prev => ({ ...prev, [pid]: mapped.slice().reverse().slice(-MAX_COMMENTS_PER_POST) }));
           })
@@ -3218,36 +3199,7 @@ const closeImageViewer = () => {
     stopAllVideos();
   };
 
-  const renderExpandableBodyText = (postId: string, text: string, enabled: boolean = true) => {
-    const cleanText = String(text || '').trim();
-    if (!cleanText) return null;
-
-    const isLongText = cleanText.length > 220 || cleanText.split(/\r?\n/).length > 5;
-    const isExpanded = !!expandedTextPosts[postId];
-
-    if (!enabled || !isLongText) {
-      return <Text style={styles.body}>{cleanText}</Text>;
-    }
-
-    return (
-      <View>
-        <Text style={styles.body} numberOfLines={isExpanded ? undefined : 5}>
-          {cleanText}
-        </Text>
-        <Pressable
-          style={styles.expandTextButton}
-          onPress={(e: any) => {
-            e?.stopPropagation?.();
-            setExpandedTextPosts(prev => ({ ...prev, [postId]: !isExpanded }));
-          }}
-        >
-          <Text style={styles.expandText}>
-            {isExpanded ? t('feed.post.showLess', 'Daha az göster') : t('feed.post.readMore', '... Devamını gör')}
-          </Text>
-        </Pressable>
-      </View>
-    );
-  };
+  const renderExpandableBodyText = (postId: string, text: string, enabled: boolean = true) => <ExpandableText key={postId} text={String(text || '')} style={styles.body} enabled={enabled} />;
 
   // 🔥 Tüm gönderiler için ortak kart render fonksiyonu
 const renderFullPostCard = (
@@ -3399,7 +3351,7 @@ const renderFullPostCard = (
           </Text>
         )}
 
-        {anyBase.note ? <Text style={styles.freeVideoCaption}>{anyBase.note}</Text> : null}
+        {anyBase.note ? renderExpandableBodyText(String(base.id), anyBase.note) : null}
 
         {/* ✅ Tek foto */}
 {isSingleImage && (
@@ -3411,11 +3363,7 @@ const renderFullPostCard = (
       openImageViewer(base, 0);
     }}
   >
-    <Image
-      source={{ uri: imageUris[0] }}
-      style={styles.postSingleImage}
-      resizeMode="cover"
-    />
+    <AdaptiveImage uri={imageUris[0]} style={styles.postSingleImage} />
     <View style={styles.videoWatermark}>
       <Image source={VIRAL_LOGO} style={styles.videoWatermarkLogo} />
     </View>
@@ -3443,7 +3391,7 @@ const renderFullPostCard = (
         <Image
           source={{ uri: imgUri }}
           style={styles.postImageThumb}
-          resizeMode="cover"
+          resizeMode="contain"
         />
         <View style={styles.videoWatermark}>
           <Image source={VIRAL_LOGO} style={styles.videoWatermarkLogo} />
@@ -3453,7 +3401,7 @@ const renderFullPostCard = (
   </ScrollView>
 )}
 
-        <Pressable
+        {!!videoUri && (<Pressable
           style={[styles.freeVideoPlayerWrapper, isLandscape && styles.freeVideoPlayerWrapperLandscape]}
           onPress={() => {
             if (!videoUri) return;
@@ -3514,10 +3462,11 @@ const renderFullPostCard = (
             <Text style={styles.inlineFullscreenButtonText}>⛶</Text>
           </Pressable>
 
+          {!isThisVideoActive && <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 42, backgroundColor: '#0008', padding: 10, borderRadius: 18 }}>▶</Text></View>}
           <View style={styles.videoWatermark}>
             <Image source={VIRAL_LOGO} style={styles.videoWatermarkLogo} />
           </View>
-        </Pressable>
+        </Pressable>)}
 
         <View style={styles.row}>
           <View style={styles.freeVideoShareLeft}>
@@ -3544,16 +3493,16 @@ const renderFullPostCard = (
                 <Text style={styles.commentsOffText}>{t('feed.comments.offLabel', 'Yorumlar kapalı')}</Text>
               </View>
             ) : (
-              <Pressable style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
-                <Text style={styles.commentBtnText}>💬 {commentCount}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={t("feed.comments.title", "Yorumlar")} style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
+                <AppIcon name="message" color="#ABB1C0" size={20} /><Text style={styles.commentBtnText}>{commentCount}</Text>
               </Pressable>
             )}
 
             <Pressable
-              style={({ pressed }) => [styles.shareTriggerBtn, pressed && styles.shareTriggerBtnPressed]}
+              accessibilityRole="button" accessibilityLabel={t("common.share", "Paylaş")} style={({ pressed }) => [styles.shareTriggerBtn, pressed && styles.shareTriggerBtnPressed]}
               onPress={() => openSharePanelForPost(base)}
             >
-              <Text style={styles.shareTriggerText}>🌐</Text>
+              <AppIcon name="share" color="#ABB1C0" size={20} />
             </Pressable>
 
             {isExternalLocal(base) &&
@@ -3589,7 +3538,7 @@ const renderFullPostCard = (
               })()}
 
             <Pressable style={({ pressed }) => [styles.repostBtn, pressed && styles.repostBtnPressed]} onPress={() => handleRepost(base)}>
-              <Text style={styles.repostBtnText}>🔁 {reshareCount}</Text>
+              <AppIcon name="repost" color="#ABB1C0" size={20} /><Text style={styles.repostBtnText}>{reshareCount}</Text>
             </Pressable>
 
             {renderLikeActions(base, likeCount)}
@@ -3755,11 +3704,7 @@ const renderFullPostCard = (
       openImageViewer(base, 0);
     }}
   >
-    <Image
-      source={{ uri: imageUris[0] }}
-      style={styles.postSingleImage}
-      resizeMode="cover"
-    />
+    <AdaptiveImage uri={imageUris[0]} style={styles.postSingleImage} />
     <View style={styles.videoWatermark}>
       <Image source={VIRAL_LOGO} style={styles.videoWatermarkLogo} />
     </View>
@@ -3787,7 +3732,7 @@ const renderFullPostCard = (
         <Image
           source={{ uri: imgUri }}
           style={styles.postImageThumb}
-          resizeMode="cover"
+          resizeMode="contain"
         />
         <View style={styles.videoWatermark}>
           <Image source={VIRAL_LOGO} style={styles.videoWatermarkLogo} />
@@ -3904,7 +3849,7 @@ const renderFullPostCard = (
             </View>
           ) : (
             <Pressable style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
-              <Text style={styles.commentBtnText}>💬 {commentCount}</Text>
+              <AppIcon name="message" color="#ABB1C0" size={20} /><Text style={styles.commentBtnText}>{commentCount}</Text>
             </Pressable>
           )}
 
@@ -3912,11 +3857,11 @@ const renderFullPostCard = (
             style={({ pressed }) => [styles.shareTriggerBtn, pressed && styles.shareTriggerBtnPressed]}
             onPress={() => openSharePanelForPost(base)}
           >
-            <Text style={styles.shareTriggerText}>🌐</Text>
+            <AppIcon name="share" color="#ABB1C0" size={20} />
           </Pressable>
 
           <Pressable style={({ pressed }) => [styles.repostBtn, pressed && styles.repostBtnPressed]} onPress={() => handleRepost(base)}>
-            <Text style={styles.repostBtnText}>🔁 {reshareCount}</Text>
+            <AppIcon name="repost" color="#ABB1C0" size={20} /><Text style={styles.repostBtnText}>{reshareCount}</Text>
           </Pressable>
 
           {renderLikeActions(base, likeCount)}
@@ -3928,13 +3873,14 @@ const renderFullPostCard = (
 
 const renderItem = ({ item }: ListRenderItemInfo<Post>) => {
   const anyItem: any = item;
+    if (anyItem.chainCard) return <ChainFeedCard post={anyItem} onOpen={stopAllVideos} />;
 
   const originalPostId: string | undefined =
     (anyItem.repostOfId as string | undefined) ?? (anyItem.originalPostId as string | undefined);
 
   const originalPost =
     originalPostId && originalPostId !== item.id
-      ? (Array.isArray(allPosts) ? allPosts : []).find(p => p.id === originalPostId) || null
+      ? (Array.isArray(allPosts) ? allPosts : []).find(p => p.id === originalPostId) || anyItem.originalPost || null
       : null;
 
   const isRepost = !!originalPost;
@@ -3993,7 +3939,7 @@ const renderItem = ({ item }: ListRenderItemInfo<Post>) => {
           </Pressable>
         </View>
 
-        <Text style={styles.repostLabel}>🔁</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 8 }}><AppIcon name="repost" color="#9298A8" size={15} /><Text style={{ color: "#9298A8", fontSize: 11 }}>{t("feed.reposted", "Yeniden paylaştı")}</Text></View>
 
         <Pressable style={styles.repostInnerContainer} onPress={goToOriginal}>
           {renderFullPostCard(originalPost, {
@@ -4180,7 +4126,7 @@ const renderFilterChip = (label: string, value: FeedFilter) => {
         active && styles.filterChipActive,
         pressed && styles.filterChipPressed,
       ]}
-      onPress={() => setFilter(value)}
+      onPress={() => { setFilter(value); setFeedToolsExpanded(false); }}
     >
       <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{label}</Text>
     </Pressable>
@@ -4188,93 +4134,29 @@ const renderFilterChip = (label: string, value: FeedFilter) => {
 };
 
 return (
-  <SafeAreaView style={styles.container}>
-    {/* HEADER */}
-    <View style={styles.header}>
-      <View style={styles.headerTextBlock}>
-        <View style={styles.headerTitleRow}>
-          <Image source={VIRAL_LOGO} style={styles.headerLogo} />
-          <Text style={styles.headerTitle}>{t('feed.headerTitle', 'Akış')}</Text>
-        </View>
-        <Text style={styles.headerSub}>
-          {t('feed.headerSub', { defaultValue: 'Merhaba, {{name}} 👋', name: firstName })}
-        </Text>
-        <Text style={styles.headerTagline}>
-          {t('feed.headerTagline', 'Görevlerin, videoların ve paylaşımların — hepsi burada birleşiyor.')}
-        </Text>
-      </View>
-      <Pressable
-        style={({ pressed }) => [styles.bellBtn, pressed && styles.bellBtnPressed]}
-        onPress={() => {
-          setNotificationsVisible(true);
-          fetchRemoteNotifications();
-        }}
-      >
-        <Text style={styles.bellIcon}>🔔</Text>
-        {unreadNotificationCount > 0 && (
-          <View style={styles.bellBadge}>
-            <Text style={styles.bellBadgeText}>
-              {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
-            </Text>
-          </View>
-        )}
+  <SafeAreaView edges={['left', 'right']} style={styles.container}>
+    <View style={styles.feedToolbar}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: feedToolsExpanded }} onPress={() => setFeedToolsExpanded(!feedToolsExpanded)} style={[styles.feedToolbarButton, { flexDirection: 'row', gap: 8 }]}>
+        <Text style={{ color: '#F5F5F7', fontSize: 17, fontWeight: '700' }}>{t('nav.feed', 'Akış')}</Text><AppIcon name="filter" color="#9CA1AF" size={17} />
+      </Pressable>
+      <View style={{ flex: 1 }} />
+      <Pressable accessibilityRole="button" accessibilityLabel={t('feed.cinema.title', 'Akan Akış')} onPress={openCinemaNewest} style={styles.feedToolbarButton}><AppIcon name="play" color="#D8DAE2" size={22} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('nav.notifications', 'Bildirimler')} onPress={() => { setNotificationsVisible(true); fetchRemoteNotifications(); }} style={styles.feedToolbarButton}>
+        <AppIcon name="bell" color="#D8DAE2" size={22} />{unreadNotificationCount > 0 && <View style={styles.bellBadge}><Text style={styles.bellBadgeText}>{unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}</Text></View>}
       </Pressable>
     </View>
-
-    {/* Focus Ağı */}
-    <View style={styles.focusNetworkBar}>
-      <Pressable
-        style={({ pressed }) => [styles.focusNetworkButton, pressed && { opacity: 0.9 }]}
-        onPress={() => {
-          setActiveVideo(null);
-          go('FocusNetwork');
-          void markFocusRequestsSeen();
-        }}
-      >
-        <View style={styles.focusNetworkBtnInner}>
-          <Text style={styles.focusNetworkText}>{t('feed.focusNetwork.button', 'Focus Ağına Git')}</Text>
-
-          {pendingFocusRequestsCount > 0 && (
-            <Animated.View
-              style={[
-                styles.focusNetworkBadge,
-                hasNewFocusRequests && { opacity: 1 },
-                {
-                  transform: [{ scale: hasNewFocusRequests ? combinedScale : 1 }],
-                  opacity: hasNewFocusRequests ? pulseOpacity : 1,
-                },
-              ]}
-            >
-              <Text style={styles.focusNetworkBadgeText}>
-                {pendingFocusRequestsCount > 99 ? '99+' : pendingFocusRequestsCount}
-              </Text>
-            </Animated.View>
-          )}
-
-          {hasNewFocusRequests && (
-            <Animated.View style={[styles.focusNetworkNewDot, { opacity: pulseOpacity }]} />
-          )}
-        </View>
-      </Pressable>
-    </View>
-
-    {/* 🎬 Akan / Sinema Feed — ana akışta yalnızca kompakt giriş */}
-    <View style={styles.cinemaEntryBar}>
-      <Pressable
-        style={({ pressed }) => [styles.cinemaEntryCompactButton, pressed && styles.cinemaEntryButtonPressed]}
-        onPress={openCinemaNewest}
-      >
-        <Text style={styles.cinemaEntryCompactText}>▶ {t('feed.cinema.title', 'Akan Akış')}</Text>
-      </Pressable>
-    </View>
-
-    <View style={styles.filterRow}>
-      {renderFilterChip(t('feed.filters.all', 'Tümü'), 'all')}
-      {renderFilterChip(t('feed.filters.mine', 'Benim '), 'mine')}
-      {renderFilterChip(t('feed.filters.tasks', 'Görev kartları'), 'task')}
-      {renderFilterChip(t('feed.filters.video', 'Video'), 'video')}
-      {renderFilterChip(t('feed.filters.external', 'Dış aktivite'), 'external')}
-    </View>
+    {feedToolsExpanded && <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, minHeight: 48 }} contentContainerStyle={styles.filterRow}>
+        {renderFilterChip(t('feed.filters.all', 'Tümü'), 'all')}
+        {renderFilterChip(t('feed.filters.mine', 'Benim'), 'mine')}
+        {renderFilterChip(t('feed.filters.tasks', 'Görev kartları'), 'task')}
+        {renderFilterChip(t('feed.filters.video', 'Video'), 'video')}
+        {renderFilterChip(t('feed.filters.external', 'Dış aktivite'), 'external')}
+        <Pressable style={styles.filterChip} onPress={() => { setBridgeVisible(!bridgeVisible); setFeedToolsExpanded(false); }}>
+          <Text style={styles.filterChipText}>{t('bridge.title')}</Text>
+        </Pressable>
+      </ScrollView>
+    </View>}
 
     {refreshMessageVisible && (
       <View style={styles.refreshBanner}>
@@ -4284,8 +4166,9 @@ return (
 
     <FlatList
       ref={listRef}
+      ListHeaderComponent={bridgeVisible ? <BridgeFeed /> : null}
       data={sortedFilteredPosts}
-      renderItem={renderItem}
+      renderItem={info => { const slot=advertisingSlotAfter(info.index,advertisements,googleAds.ready); return slot ? <View>{renderItem(info)}<FeedAdvertisementSlot key={String(info.item.id)+':'+googleAds.revision} google={slot.google} direct={slot.direct} onInteraction={stopAllVideos}/></View> : renderItem(info); }}
       keyExtractor={item => item.id}
       contentContainerStyle={sortedFilteredPosts.length ? styles.list : styles.listEmptyContainer}
       ListEmptyComponent={
@@ -4630,7 +4513,7 @@ return (
           >
             <Text style={styles.cinemaTopButtonText}>‹</Text>
           </Pressable>
-          <Text style={styles.cinemaDetailTitle}>Paylaşım</Text>
+          <Text style={styles.cinemaDetailTitle}>{t('feed.post.genericTitle')}</Text>
           <View style={{ width: 38 }} />
         </View>
         <ScrollView
@@ -4669,8 +4552,7 @@ return (
         animationType="fade"
         hardwareAccelerated
         statusBarTranslucent
-        navigationBarTranslucent
-        presentationStyle="fullScreen"
+                presentationStyle="fullScreen"
         supportedOrientations={['portrait', 'landscape', 'landscape-left', 'landscape-right']}
         onRequestClose={() => {
           void closeLandscapeFullscreen(true);
@@ -5382,7 +5264,7 @@ return (
               ) : (
                 <View style={styles.commentInputRow}>
                   <TextInput
-                    style={styles.commentInput}
+                    style={styles.commentInput} placeholderTextColor="#8F95AA"
                     placeholder={
                       replyTo
                         ? t('feed.comments.replyPlaceholder', '{{author}} adlı yoruma yanıt yaz...').replace('{{author}}', replyTo.author)
@@ -5489,6 +5371,9 @@ const styles = StyleSheet.create({
   },
 
   // HEADER
+  feedToolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#252733' },
+  feedToolbarButton: { minHeight: 44, minWidth: 40, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center' },
+  feedToolbarText: { fontSize: 13, fontWeight: '600', color: '#B6BAC9' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -5669,9 +5554,7 @@ const styles = StyleSheet.create({
   },
 
   // LİSTE
-  list: {
-    paddingHorizontal: 12,
-    paddingBottom: 90,
+  list: { paddingHorizontal: 0, paddingBottom: 90,
   },
   listEmptyContainer: {
     flexGrow: 1,
@@ -5680,13 +5563,7 @@ const styles = StyleSheet.create({
   },
 
   // KARTLAR
-  card: {
-    backgroundColor: '#151824',
-    borderRadius: 14,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#22263A',
+  card: { backgroundColor: '#101218', borderRadius: 0, padding: 16, marginBottom: 0, borderBottomWidth: 1, borderBottomColor: '#242630',
   },
   praiseCard: {
     borderColor: 'rgba(229,9,20,0.48)',
@@ -5859,18 +5736,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   freeVideoPlayerWrapper: {
+    width: '100%',
     position: 'relative',
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#000000',
     marginBottom: 6,
     // ✅ Dikey ekranda X/Twitter gibi 16:9 alan; video contain ile kırpılmadan görünür.
-    height: Math.round((Dimensions.get('window').width - 32) * 9 / 16),
+    aspectRatio: 16 / 9,
   },
-  freeVideoPlayerWrapperLandscape: {
-    // ✅ Yatay ekranda alan büyür ama player contain kaldığı için görüntü kaybı olmaz.
-    height: Math.max(260, Dimensions.get('window').height - 96),
-  },
+  freeVideoPlayerWrapperLandscape: { aspectRatio: 16 / 9 },
   freeVideoPlayer: {
     width: '100%',
     height: '100%',
@@ -6091,15 +5966,15 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
     gap: 8,
   },
+  cardHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   postImageThumbWrap: {
     position: 'relative',
     borderRadius: 12,
     overflow: 'hidden',
-    marginRight: 8,
   },
   postImageThumb: {
     width: 240,
-    height: 240,
+    aspectRatio: 16 / 9,
     borderRadius: 12,
     backgroundColor: '#202433',
   },
@@ -6111,7 +5986,7 @@ const styles = StyleSheet.create({
 },
 postSingleImage: {
   width: '100%',
-  height: 220,
+  aspectRatio: 16 / 9,
   borderRadius: 12,
   backgroundColor: '#202433',
 },
@@ -6167,14 +6042,7 @@ postSingleImage: {
     color: '#A5ACC8',
   },
 
-  commentBtn: {
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: '#343B5A',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginRight: 6,
-    backgroundColor: '#171A29',
+  commentBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minWidth: 44, minHeight: 40, paddingHorizontal: 6, marginRight: 8,
   },
   commentBtnPressed: {
     opacity: 0.7,
@@ -6184,14 +6052,7 @@ postSingleImage: {
     color: '#E5E7F3',
   },
 
-  shareTriggerBtn: {
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: '#343B5A',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginRight: 6,
-    backgroundColor: '#171A29',
+  shareTriggerBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minWidth: 44, minHeight: 40, paddingHorizontal: 6, marginRight: 8,
   },
   shareTriggerBtnPressed: {
     opacity: 0.7,
@@ -6201,14 +6062,7 @@ postSingleImage: {
     color: '#E5E7F3',
   },
 
-  repostBtn: {
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: '#343B5A',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginRight: 6,
-    backgroundColor: '#171A29',
+  repostBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minWidth: 44, minHeight: 40, paddingHorizontal: 6, marginRight: 8,
   },
   repostBtnPressed: {
     opacity: 0.7,
@@ -6231,13 +6085,7 @@ postSingleImage: {
     fontSize: 13,
   },
 
-  likeBtn: {
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: '#E50914',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#1F1012',
+  likeBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minWidth: 44, minHeight: 40, paddingHorizontal: 6, marginRight: 8,
   },
   likeBtnPressed: {
     opacity: 0.7,
@@ -6931,15 +6779,7 @@ modalShare: {
     alignItems: 'center',
     gap: 6,
   },
-  likesListBtn: {
-    minWidth: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#262A33',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
+  likesListBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   likesListBtnPressed: {
     opacity: 0.82,
   },
@@ -7509,5 +7349,3 @@ modalShare: {
     fontWeight: '800',
   },
 });
-
-export default FeedScreen;

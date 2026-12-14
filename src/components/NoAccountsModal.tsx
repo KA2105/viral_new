@@ -1,33 +1,33 @@
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 // src/components/NoAccountsModal.tsx
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { DeviceEventEmitter } from 'react-native';
 
-export default function NoAccountsModal({ visible, onClose, onInfo }) {
-  const nav = useNavigation();
+export default function NoAccountsModal({ visible, onClose, onInfo }: { visible: boolean; onClose: () => void; onInfo: () => void }) {
+  useTranslation();
 
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
         <View style={styles.box}>
 
-          <Text style={styles.title}>Hesap bağlı değil</Text>
-          <Text style={styles.msg}>
-            Diğer platformlarda paylaşmak için önce hesaplarını bağlamalısın.
-          </Text>
+          <Text style={styles.title}>{i18n.t('share.requireAccounts.title')}</Text>
+          <Text style={styles.msg}>{i18n.t('share.requireAccounts.desc')}</Text>
 
           <TouchableOpacity
             style={styles.action}
             onPress={() => {
               onClose();
-              nav.navigate('Profile');
+              DeviceEventEmitter.emit('viral_navigate', 'Profile');
             }}
           >
-            <Text style={styles.actionText}>Hesaplarımı Bağla</Text>
+            <Text style={styles.actionText}>{i18n.t('share.requireAccounts.connectButton')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.cancel} onPress={onClose}>
-            <Text style={styles.cancelText}>Vazgeç</Text>
+            <Text style={styles.cancelText}>{i18n.t('common.cancel')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.info} onPress={onInfo}>

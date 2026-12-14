@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 // src/components/TopBar.tsx
 import React from 'react';
 import {
@@ -23,6 +25,7 @@ const TABS: { key: ScreenKey; label: string }[] = [
 ];
 
 const TopBar: React.FC<Props> = ({ username, current, onPressTab }) => {
+  useTranslation();
   console.log('[TopBar] render, current =', current);
 
   return (
@@ -45,7 +48,7 @@ const TopBar: React.FC<Props> = ({ username, current, onPressTab }) => {
               style={[styles.tab, active && styles.tabActive]}
             >
               <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab.label}
+                {i18n.t('nav.' + tab.key.toLowerCase())}
               </Text>
             </TouchableOpacity>
           );
@@ -55,7 +58,7 @@ const TopBar: React.FC<Props> = ({ username, current, onPressTab }) => {
           onPress={() => onPressTab('Logout')}
           style={[styles.tab, styles.logoutTab]}
         >
-          <Text style={[styles.tabText, styles.logoutText]}>Çıkış</Text>
+          <Text style={[styles.tabText, styles.logoutText]}>{i18n.t('nav.logout')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

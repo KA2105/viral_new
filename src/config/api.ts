@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { PREVIEW_MODE, PREVIEW_API_URL } from './preview';
 // C:\Users\Acer\viral_new\src\config\api.ts
 import { Platform } from 'react-native';
 
@@ -36,6 +38,7 @@ function buildBaseUrl(host: string) {
 }
 
 function pickBaseUrl(): { baseUrl: string; mode: ApiBaseMode } {
+  if (PREVIEW_MODE) return { baseUrl: PREVIEW_API_URL, mode: 'custom' };
   // 0) DEV'de Render zorla
   if (__DEV__ && API_CONFIG.FORCE_RENDER_IN_DEV) {
     return { baseUrl: RENDER_BASE_URL, mode: 'render' };
@@ -144,13 +147,13 @@ export class ApiError extends Error {
   }
 }
 
-export function getUserMessage(err: unknown, fallback = 'Bir hata oluştu. Lütfen tekrar deneyin.') {
+export function getUserMessage(err: unknown, fallback = i18n.t('pro.actionFailed')) {
   if (err instanceof ApiError) return err.userMessage || fallback;
   if (err instanceof Error) {
     const msg = (err.message || '').trim();
     if (!msg) return fallback;
-    if (msg.toLowerCase().includes('network request failed')) return 'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.';
-    if (msg.toLowerCase().includes('timeout')) return 'İşlem zaman aşımına uğradı. Lütfen tekrar dene.';
+    if (msg.toLowerCase().includes('network request failed')) return i18n.t('bridge.failed');
+    if (msg.toLowerCase().includes('timeout')) return i18n.t('api.timeout');
     return fallback;
   }
   return fallback;
@@ -209,13 +212,13 @@ async function apiFetch<T = any>(endpoint: string, options: FetchOptions): Promi
     const { json, text } = await safeReadJson(res);
     const backendMsg = inferBackendMessage(json, text);
 
-    let userMessage = 'İşlem başarısız oldu. Lütfen tekrar deneyin.';
+    let userMessage = i18n.t('pro.actionFailed');
     if (res.status === 401 || res.status === 403) {
-      userMessage = 'Oturum doğrulanamadı. Lütfen tekrar giriş yap.';
+      userMessage = i18n.t('api.session');
     } else if (res.status === 404) {
-      userMessage = 'İstek bulunamadı (404).';
+      userMessage = i18n.t('api.notFound');
     } else if (res.status >= 500) {
-      userMessage = 'Sunucu hatası oluştu. Lütfen tekrar dene.';
+      userMessage = i18n.t('pro.actionFailed');
     }
 
     const tech = `${options.method} ${endpoint} failed: ${res.status}${backendMsg ? ` - ${backendMsg}` : ''}`;
@@ -232,7 +235,7 @@ async function apiFetch<T = any>(endpoint: string, options: FetchOptions): Promi
     if (e?.name === 'AbortError') {
       throw new ApiError({
         message: `${options.method} ${endpoint} timeout after ${timeoutMs}ms`,
-        userMessage: 'İşlem zaman aşımına uğradı. Lütfen tekrar dene.',
+        userMessage: i18n.t('api.timeout'),
         endpoint,
       });
     }
@@ -276,7 +279,7 @@ async function apiFetch<T = any>(endpoint: string, options: FetchOptions): Promi
 
         throw new ApiError({
           message: tech,
-          userMessage: 'İşlem başarısız oldu. Lütfen tekrar deneyin.',
+          userMessage: i18n.t('pro.actionFailed'),
           status: res.status,
           endpoint,
           rawBody: text,
@@ -285,7 +288,7 @@ async function apiFetch<T = any>(endpoint: string, options: FetchOptions): Promi
         // LAN da olmadı -> net mesaj
         throw new ApiError({
           message: `${options.method} ${endpoint} network failed (adb+lan): ${e2?.message || ''}`,
-          userMessage: 'Sunucuya bağlanılamadı. Aynı Wi-Fi ağında olduğundan ve backend’in açık olduğundan emin ol.',
+          userMessage: i18n.t('bridge.failed'),
           endpoint,
         });
       }
@@ -295,14 +298,14 @@ async function apiFetch<T = any>(endpoint: string, options: FetchOptions): Promi
     if (msg.includes('network request failed')) {
       throw new ApiError({
         message: `${options.method} ${endpoint} network failed: ${e?.message || ''}`,
-        userMessage: 'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.',
+        userMessage: i18n.t('bridge.failed'),
         endpoint,
       });
     }
 
     throw new ApiError({
       message: `${options.method} ${endpoint} unexpected error: ${e?.message || String(e)}`,
-      userMessage: 'Beklenmeyen bir hata oluştu. Lütfen tekrar dene.',
+      userMessage: i18n.t('auth.errors.unknown'),
       endpoint,
     });
   }
@@ -413,7 +416,7 @@ export async function postRegister(payload: AuthRegisterPayload): Promise<{ user
   if (!u) {
     throw new ApiError({
       message: 'Invalid register response',
-      userMessage: 'Kayıt işlemi tamamlanamadı. Lütfen tekrar dene.',
+      userMessage: i18n.t('auth.register.failed'),
       endpoint: '/auth/register',
     });
   }
@@ -438,7 +441,7 @@ export async function postLogin(payload: AuthLoginPayload): Promise<{ user: Back
   if (!u) {
     throw new ApiError({
       message: 'Invalid login response',
-      userMessage: 'Giriş işlemi tamamlanamadı. Lütfen tekrar dene.',
+      userMessage: i18n.t('auth.login.failed'),
       endpoint: '/auth/login',
     });
   }
@@ -533,7 +536,7 @@ export async function getMe(userId?: number | null): Promise<BackendUser> {
   if (!u2) {
     throw new ApiError({
       message: 'Invalid getMe(/me) response',
-      userMessage: 'Kullanıcı bilgileri alınamadı. Lütfen tekrar dene.',
+      userMessage: i18n.t('pro.actionFailed'),
       endpoint: `/me${qs}`,
     });
   }
@@ -563,7 +566,7 @@ export async function putMe(
   if (!u2) {
     throw new ApiError({
       message: 'Invalid putMe(/me) response',
-      userMessage: 'Profil güncellenemedi. Lütfen tekrar dene.',
+      userMessage: i18n.t('profile.alert.saveFailed'),
       endpoint: `/me${qs}`,
     });
   }

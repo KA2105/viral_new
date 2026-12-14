@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { useTranslation } from 'react-i18next';
 // src/screens/AccountConnectionsScreen.tsx
 import React, { useEffect, useMemo } from 'react';
 import {
@@ -25,8 +27,8 @@ export type PlatformKey =
   | 'nextsosyal';
 
 const PLATFORM_LABELS: Record<PlatformKey, string> = {
-  instagram: 'Instagram (Reels / Gönderi)',
-  x: 'X (Tweet)',
+  instagram: 'Instagram',
+  x: 'X',
   tiktok: 'TikTok',
   facebook: 'Facebook',
   linkedin: 'LinkedIn',
@@ -43,6 +45,7 @@ const PLATFORM_ORDER: PlatformKey[] = [
 ];
 
 export default function AccountConnectionsScreen({ onClose }: Props) {
+  useTranslation();
   const socialStore: any = useSocialAccounts();
 
   // Store'da persiste edilen veriyi yükle (varsa)
@@ -115,12 +118,9 @@ export default function AccountConnectionsScreen({ onClose }: Props) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Hesaplarını bağla</Text>
+        <Text style={styles.headerTitle}>{i18n.t('share.requireAccounts.title')}</Text>
         <Text style={styles.headerSub}>
-          Buradan hangi sosyal medya hesaplarının Viral&apos;e bağlı
-          sayılacağını yönetebilirsin. Bağlı hesaplar, Yükle ekranında
-          otomatik paylaşım için seçilebilir. Bir sonraki adımda bu bağları
-          gerçek giriş (OAuth) ile tam otomatik hale getireceğiz.
+          {i18n.t('connections.description')}
         </Text>
       </View>
 
@@ -139,7 +139,7 @@ export default function AccountConnectionsScreen({ onClose }: Props) {
           ]}
           onPress={onClose}
         >
-          <Text style={styles.closeText}>Kapat</Text>
+          <Text style={styles.closeText}>{i18n.t('common.close')}</Text>
         </Pressable>
       </View>
     </SafeAreaView>
