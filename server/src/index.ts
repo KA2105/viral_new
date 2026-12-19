@@ -3956,9 +3956,9 @@ async function attachLikeCommentMetaToFeedPosts(posts: any[], req: express.Reque
   const meId = parseUserIdFromReq(req);
   const anyPrisma: any = prisma as any;
 
-  const postIds = (posts || [])
+  const postIds = [...new Set((posts || [])
     .map(p => Number((p as any)?.id))
-    .filter(n => Number.isFinite(n) && n > 0);
+    .filter(n => Number.isFinite(n) && n > 0))];
 
   const likeCountByPost = new Map<number, number>();
   const commentCountByPost = new Map<number, number>();
@@ -3987,28 +3987,40 @@ async function attachLikeCommentMetaToFeedPosts(posts: any[], req: express.Reque
     }
   } catch {}
 
- // ---------------- comments count ---------------- 
-try {
-  if (anyPrisma.comment?.groupBy && postIds.length) {
-    const rows = await anyPrisma.comment.groupBy({
-      by: ['postId'],
-      where: { postId: { in: postIds } },
-      _count: { _all: true },
-    });
-    for (const r of rows) {
-      commentCountByPost.set(Number(r.postId), Number(r._count?._all ?? 0));
-    }
-  } else if (anyPrisma.comment?.findMany && postIds.length) {
-    const rows = await anyPrisma.comment.findMany({
-      where: { postId: { in: postIds } },
-      select: { postId: true },
-    });
-    for (const r of rows) {
-      const pid = Number(r.postId);
-      commentCountByPost.set(pid, (commentCountByPost.get(pid) ?? 0) + 1);
+  // One grouped query covers feed posts and embedded originals.
+  // An empty successful result means zero comments, not a query failure.
+  let commentCountsLoaded = false;
+  if (postIds.length) {
+    try {
+      if (anyPrisma.comment?.groupBy) {
+        const rows = await anyPrisma.comment.groupBy({
+          by: ['postId'],
+          where: { postId: { in: postIds } },
+          _count: { _all: true },
+        });
+        for (const r of rows) {
+          commentCountByPost.set(Number(r.postId), Number(r._count?._all ?? 0));
+        }
+        commentCountsLoaded = true;
+      }
+    } catch {}
+
+    // Bulk fallback only on failure/unavailability; never count each post separately.
+    if (!commentCountsLoaded && anyPrisma.comment?.findMany) {
+      try {
+        const rows = await anyPrisma.comment.findMany({
+          where: { postId: { in: postIds } },
+          select: { postId: true },
+        });
+        commentCountByPost.clear();
+        for (const r of rows) {
+          const pid = Number(r.postId);
+          commentCountByPost.set(pid, (commentCountByPost.get(pid) ?? 0) + 1);
+        }
+        commentCountsLoaded = true;
+      } catch {}
     }
   }
-} catch {}
 
 // ---------------- likedByMe ----------------
 try {
@@ -4030,7 +4042,7 @@ return (posts || []).map(p => {
   const safePid = Number.isFinite(pid) ? pid : NaN;
 
   const metaLikes = Number.isFinite(safePid) ? likeCountByPost.get(safePid) : undefined;
-  const metaComments = Number.isFinite(safePid) ? commentCountByPost.get(safePid) : undefined;
+  const metaComments = Number.isFinite(safePid) && commentCountsLoaded ? (commentCountByPost.get(safePid) ?? 0) : undefined;
 
   // âœ… LIKE: meta varsa onu bas, yoksa post Ã¼stÃ¼ndeki kalsÄ±n
   const nextLikes =
@@ -4652,67 +4664,11 @@ app.get('/feed', async (req, res) => {
   };
 }); 
 
-    // âœ… NEW: /feed cevabÄ±na commentCount ekle (kolon olmasa bile Comment tablosundan say)
-    let normalizedWithCounts = normalized;
-
-    try {
-      const anyPrisma: any = prisma as any;
-
-      if (anyPrisma.comment && Array.isArray(normalized) && normalized.length) {
-        const ids = normalized
-          .map((pp: any) => Number((pp as any)?.id))
-          .filter(n => Number.isFinite(n) && n > 0);
-
-        const counts: Record<number, number> = {};
-
-        // 1) groupBy varsa tek sorgu
-        try {
-          if (typeof anyPrisma.comment.groupBy === 'function') {
-            const grouped = await anyPrisma.comment.groupBy({
-              by: ['postId'],
-              where: { postId: { in: ids } },
-              _count: { _all: true },
-            });
-
-            for (const g of grouped || []) {
-              const pid = Number((g as any)?.postId);
-              const c = Number((g as any)?._count?._all ?? 0);
-              if (Number.isFinite(pid) && pid > 0) counts[pid] = Number.isFinite(c) ? c : 0;
-            }
-          }
-        } catch {
-          // groupBy yoksa geÃ§
-        }
-
-        // 2) groupBy yoksa fallback: tek tek say
-        if (!Object.keys(counts).length) {
-          for (const pid of ids) {
-            try {
-              const c = await anyPrisma.comment.count({ where: { postId: pid } });
-              counts[pid] = typeof c === 'number' && Number.isFinite(c) ? c : 0;
-            } catch {
-              counts[pid] = 0;
-            }
-          }
-        }
-
-        normalizedWithCounts = normalized.map((pp: any) => {
-          const pid = Number((pp as any)?.id);
-          const cc = Number.isFinite(pid) && pid > 0 ? (counts[pid] ?? 0) : 0;
-
-          // âœ… 3 isimle birden koy
-          return { ...pp, commentCount: cc, commentsCount: cc, comments: cc };
-        });
-      }
-    } catch (e) {
-      console.log('[GET /feed] commentCount attach skipped:', e);
-    }
-
-    // âœ… DEÄÄ°ÅTÄ°: normalized yerine normalizedWithCounts
-    const embeddedOriginals = normalizedWithCounts.flatMap((p: any) => p.originalPost ? [p.originalPost] : []);
-    const allEnriched = await attachLikeCommentMetaToFeedPosts([...normalizedWithCounts, ...embeddedOriginals], req);
-    const originalsById = new Map(allEnriched.slice(normalizedWithCounts.length).map((p: any) => [String(p.id), p]));
-    const enriched = allEnriched.slice(0, normalizedWithCounts.length).map((p: any) => ({ ...p, originalPost: p.originalPost ? originalsById.get(String(p.originalPost.id)) : undefined }));
+    // Enrich the feed and embedded originals once, using batched queries.
+    const embeddedOriginals = normalized.flatMap((p: any) => p.originalPost ? [p.originalPost] : []);
+    const allEnriched = await attachLikeCommentMetaToFeedPosts([...normalized, ...embeddedOriginals], req);
+    const originalsById = new Map(allEnriched.slice(normalized.length).map((p: any) => [String(p.id), p]));
+    const enriched = allEnriched.slice(0, normalized.length).map((p: any) => ({ ...p, originalPost: p.originalPost ? originalsById.get(String(p.originalPost.id)) : undefined }));
 
     // âœ… Like meta uyumu (senin eski â€œKRÄ°TÄ°K FIXâ€ davranÄ±ÅŸÄ±nÄ± koru)
     const final = (enriched || []).map((p: any) => {
