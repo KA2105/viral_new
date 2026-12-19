@@ -31,7 +31,22 @@ import { API_BASE_URL } from '../config/api';
 // ✅ Remote auto-sync (diğer kullanıcıların ekranında güncellenmesi için)
 // ================================
 const REMOTE_SYNC_INTERVAL_MS = 9000;
-const REMOTE_FEED_PAGE_SIZE = 200; // Feed endpoint server tarafında 200 kayda kadar destekliyor; ilk yüklemede 50/30 sınırına takılma.
+export const REMOTE_FEED_PAGE_SIZE = 20;
+let nextCursor: ReturnType<typeof getRemotePageCursor> = null;
+let generation = 0;
+const pendingLikes = new Set<string>();
+let firstPage: Promise<void> | null = null;
+
+// Share concurrent startup requests. A refresh must not rewind the older pages.
+function hydrateOnce(run: (epoch: number) => Promise<void>) {
+  if (firstPage) return firstPage;
+  const epoch = generation;
+  firstPage = run(epoch).finally(() => {
+    if (generation === epoch) firstPage = null;
+  });
+  return firstPage;
+}
+
 let _remoteSyncTimer: any = null;
 let _remoteSyncInFlight = false;
 let _remoteSyncLastHash = '';
@@ -1181,7 +1196,8 @@ function buildPostsHash(posts: Post[]): string {
 }
 
 async function performRemoteSync(set: any, get: any) {
-  if (_remoteSyncInFlight) return;
+  if (_remoteSyncInFlight || firstPage) return;
+  const epoch = generation;
   _remoteSyncInFlight = true;
 
   try {
@@ -1196,7 +1212,7 @@ async function performRemoteSync(set: any, get: any) {
     const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
     const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
-    const normalizedRemote = remote.map(normalizePost);
+    const normalizedRemote = remote;
 
     // ÖNCE local/temp post ID'lerini server'daki gerçek post ID'leriyle eşleştir.
     // Pagination merge'i bundan önce çalışırsa gerçek server postu local kopya sanılıp eleniyor.
@@ -1209,6 +1225,7 @@ async function performRemoteSync(set: any, get: any) {
       likedByMe,
     });
 
+    if (epoch !== generation) return;
     // Migration'dan sonra mevcut sayfaları koruyarak birleştir.
     const existingRemote = mergeRemoteBatchWithExisting({
       freshRemote: normalizedRemote,
@@ -1259,10 +1276,12 @@ function startRemoteAutoSync(set: any, get: any) {
   } catch {}
 
   _remoteSyncTimer = setInterval(() => {
-    performRemoteSync(set, get);
+    // Retry the initial page after an offline start so pagination gets a cursor.
+    if (!nextCursor) void get().hydrate();
+    else void performRemoteSync(set, get);
   }, REMOTE_SYNC_INTERVAL_MS);
 
-  performRemoteSync(set, get);
+  void flushPendingActions().catch(() => {});
 }
 
 function stopRemoteAutoSync() {
@@ -1331,11 +1350,8 @@ export const useFeed = create<FeedState>((set, get) => ({
   hasMore: true,
   loadingMore: false,
 
-  hydrate: async () => {
+  hydrate: () => hydrateOnce(async epoch => {
     try {
-      const cached = await storage.loadJson<Post[]>(feedStorageKey(STORAGE_KEY));
-      const saved = cached?.filter(p => !(p as any).chainId);
-
       const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
       const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
       const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
@@ -1344,9 +1360,10 @@ export const useFeed = create<FeedState>((set, get) => ({
       const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
       const remote = await tryRemoteFeed();
+      if (epoch !== generation) return;
 
       if (remote && remote.length > 0) {
-        const normalizedRemote = remote.map(normalizePost);
+        const normalizedRemote = remote;
 
         // Çalışan eski sırayı koru: önce local ID -> gerçek server ID migration.
         const migrated = migrateLocalIdsToRemote({
@@ -1373,11 +1390,14 @@ export const useFeed = create<FeedState>((set, get) => ({
           localPosts: migrated.localPosts,
         });
 
+        const initial = !nextCursor;
+        if (initial) nextCursor = getRemotePageCursor(remote);
         set({
           posts: merged,
           hydrated: true,
-          hasMore: get().hasMore && normalizedRemote.length >= REMOTE_FEED_PAGE_SIZE,
+          hasMore: initial ? !!nextCursor && remote.length === REMOTE_FEED_PAGE_SIZE : get().hasMore,
         });
+        if (initial && get().hasMore) void get().loadMore();
 
         storage.saveJson(feedStorageKey(STORAGE_KEY), (merged).filter((p: any) => !p.chainId));
 
@@ -1399,6 +1419,13 @@ export const useFeed = create<FeedState>((set, get) => ({
         return;
       }
 
+      if (get().hydrated && get().posts.length) {
+        startRemoteAutoSync(set, get);
+        return;
+      }
+      const cached = await storage.loadJson<Post[]>(feedStorageKey(STORAGE_KEY));
+      if (epoch !== generation) return;
+      const saved = cached?.filter(p => !(p as any).chainId);
       if (saved && Array.isArray(saved)) {
         const normalized = saved.map(normalizePost);
 
@@ -1474,48 +1501,29 @@ export const useFeed = create<FeedState>((set, get) => ({
 
       startRemoteAutoSync(set, get);
     }
-  },
-
+  }),
 
   loadMore: async () => {
-    console.log('[Feed][Pagination DEBUG] loadMore called', { loadingMore: get().loadingMore, hasMore: get().hasMore, postsCount: Array.isArray(get().posts) ? get().posts.length : 0 });
-    if (get().loadingMore || !get().hasMore) return;
-
-    const currentPosts = Array.isArray(get().posts) ? get().posts : [];
-    const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
-
-    const currentRemote = mergeRemoteBatchWithExisting({
-      freshRemote: [],
-      existingPosts: currentPosts,
-      localPosts,
-    });
-
-    const cursor = getRemotePageCursor(currentRemote);
-    console.log('[Feed][Pagination DEBUG] cursor', { currentPostsCount: currentPosts.length, currentRemoteCount: currentRemote.length, cursor });
-    if (!cursor) {
-      set({ hasMore: false });
-      return;
-    }
-
+    const cursor = nextCursor;
+    if (!cursor || get().loadingMore || !get().hasMore) return;
+    const epoch = generation;
     set({ loadingMore: true });
-
     try {
       const remote = await tryRemoteFeed(cursor);
-      console.log('[Feed][Pagination DEBUG] page received', { cursor, remoteCount: Array.isArray(remote) ? remote.length : null });
-      if (!remote) return;
-
-      const normalizedRemote = remote.map(normalizePost);
-
-      if (normalizedRemote.length === 0) {
+      if (epoch !== generation || !remote) return;
+      const following = getRemotePageCursor(remote);
+      if (!following || following.beforeId === cursor.beforeId) {
         set({ hasMore: false });
         return;
       }
-
+      const normalizedRemote = remote;
+      const localPosts = (await storage.loadJson<Post[]>(feedStorageKey(STORAGE_LOCAL_POSTS_KEY))) || [];
       const likeOverrides = (await storage.loadJson<LikeOverrides>(feedStorageKey(STORAGE_LIKES_KEY))) || {};
       const reshareOverrides = (await storage.loadJson<ReshareOverrides>(feedStorageKey(STORAGE_RESHARES_KEY))) || {};
       const commentOverrides = (await storage.loadJson<CommentCountOverrides>(feedStorageKey(STORAGE_COMMENTCOUNTS_KEY))) || {};
       const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
 
+      if (epoch !== generation) return;
       // Eski sayfalardaki bir local/temp kartın gerçek server karşılığı bu sayfada geldiyse
       // onu da önce gerçek ID'ye taşı.
       const migrated = migrateLocalIdsToRemote({
@@ -1528,7 +1536,7 @@ export const useFeed = create<FeedState>((set, get) => ({
       });
 
       const combinedRemote = mergeRemoteBatchWithExisting({
-        freshRemote: currentRemote,
+        freshRemote: get().posts,
         existingPosts: normalizedRemote,
         localPosts: migrated.localPosts,
       });
@@ -1541,8 +1549,7 @@ export const useFeed = create<FeedState>((set, get) => ({
         localPosts: migrated.localPosts,
       });
 
-      console.log('[Feed][Pagination DEBUG] merge result', { normalizedRemoteCount: normalizedRemote.length, combinedRemoteCount: combinedRemote.length, mergedCount: merged.length, nextHasMore: normalizedRemote.length >= REMOTE_FEED_PAGE_SIZE });
-
+      nextCursor = following;
       set({
         posts: merged,
         hydrated: true,
@@ -1564,16 +1571,21 @@ export const useFeed = create<FeedState>((set, get) => ({
     } catch (e) {
       console.log('[Feed] loadMore failed:', e);
     } finally {
-      set({ loadingMore: false });
+      if (epoch === generation) set({ loadingMore: false });
     }
   },
 
   likePost: (id: string) => {
     const pid = String(id);
+    const key = feedStorageKey(STORAGE_LIKED_BY_ME_KEY);
+    const action = key + '/' + pid;
+    if (pendingLikes.has(action)) return;
+    pendingLikes.add(action);
 
     (async () => {
       try {
         const likedByMe = (await storage.loadJson<LikedByMe>(feedStorageKey(STORAGE_LIKED_BY_ME_KEY))) || {};
+        if (key !== feedStorageKey(STORAGE_LIKED_BY_ME_KEY)) return;
         if (likedByMe[pid]) {
           console.log('[Feed] like SKIP (already liked):', pid);
           return;
@@ -1626,6 +1638,8 @@ export const useFeed = create<FeedState>((set, get) => ({
         }
       } catch (e) {
         console.log('[Feed] likedByMe load failed:', e);
+      } finally {
+        pendingLikes.delete(action);
       }
     })();
   },
@@ -1710,7 +1724,10 @@ export const useFeed = create<FeedState>((set, get) => ({
   },
 
   clearAll: () => {
-    set({ posts: [], hasMore: true, loadingMore: false });
+    generation++;
+    firstPage = null;
+    nextCursor = null;
+    set({ posts: [], hydrated: false, hasMore: true, loadingMore: false });
     storage.saveJson(feedStorageKey(STORAGE_KEY), []);
 
     storage.saveJson(feedStorageKey(STORAGE_LIKES_KEY), {});

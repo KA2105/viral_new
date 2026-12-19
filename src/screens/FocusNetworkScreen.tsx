@@ -123,12 +123,14 @@ function resolveAvatarUri(u: any): string | null {
   return s;
 }
 
+const profileNameOrder = new Intl.Collator('tr', { sensitivity: 'base' });
+
 function sortFocusProfilesByName(items: FocusProfile[]): FocusProfile[] {
   const arr = Array.isArray(items) ? [...items] : [];
   return arr.sort((a, b) => {
     const an = String(a?.name || a?.handle || '').trim();
     const bn = String(b?.name || b?.handle || '').trim();
-    return an.localeCompare(bn, 'tr', { sensitivity: 'base' });
+    return profileNameOrder.compare(an, bn);
   });
 }
 
@@ -547,18 +549,18 @@ const FocusNetworkScreen: React.FC<Props> = ({ onClose, onMessageUser, initialHa
   }, [incomingRequests, hydrated, hydrateError, manualIncoming, t]);
 
   const filteredMyNetwork = useMemo(() => {
-    if (!normalizedQuery) return sortFocusProfilesByName(myNetworkProfiles);
-    return sortFocusProfilesByName(myNetworkProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery)));
+    if (!normalizedQuery) return myNetworkProfiles;
+    return myNetworkProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery));
   }, [myNetworkProfiles, normalizedQuery]);
 
   const filteredDiscover = useMemo(() => {
     if (!normalizedQuery) return discoverProfiles;
-    return sortFocusProfilesByNewest(discoverProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery)));
+    return discoverProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery));
   }, [discoverProfiles, normalizedQuery]);
 
   const filteredIncoming = useMemo(() => {
-    if (!normalizedQuery) return sortFocusProfilesByName(incomingProfiles);
-    return sortFocusProfilesByName(incomingProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery)));
+    if (!normalizedQuery) return incomingProfiles;
+    return incomingProfiles.filter(p => (p.name + ' ' + p.handle).toLowerCase().includes(normalizedQuery));
   }, [incomingProfiles, normalizedQuery]);
 
   const handleBack = () => {

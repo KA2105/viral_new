@@ -40,7 +40,7 @@ import Video from 'react-native-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../store/useAuth';
-import { useFeed } from '../store/useFeed';
+import { REMOTE_FEED_PAGE_SIZE, useFeed } from '../store/useFeed';
 import type { Post } from '../data/feed';
 import { useTranslation } from 'react-i18next';
 import { Dimensions } from 'react-native';
@@ -49,7 +49,6 @@ import { Dimensions } from 'react-native';
 import { getUserMessage, API_BASE_URL } from '../config/api';
 
 // ✅ Focus Network (Akıştaki butonda istek sayısı için)
-import { useFocusNetwork } from '../store/useFocusNetwork';
 
 // 🔴 UploadScreen'den serbest paylaşım bayrağı
 import { markNextUploadAsFree } from './UploadScreen';
@@ -134,9 +133,10 @@ const IMAGE_VIEWER_ZOOM_SCALE = 2.2;
 
 // 👍 Animasyonlu beğeni butonu (gönderi için)
 const AnimatedLikeButton: React.FC<{
+  liked: boolean;
   likes: number;
   onPress: () => void;
-}> = ({ likes, onPress }) => {
+}> = ({ liked, likes, onPress }) => {
   const scale = useRef(new Animated.Value(1)).current;
 
   // 🔥 Uçan küçük Viral logosu için local animasyon
@@ -185,8 +185,8 @@ const AnimatedLikeButton: React.FC<{
   return (
     <View style={{ position: 'relative', alignItems: 'center' }}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Like" style={({ pressed }) => [styles.likeBtn, pressed && styles.likeBtnPressed]} onPress={handlePress}>
-          <AppIcon name="heart" color="#E5E7EF" size={21} /><Text style={styles.likeText}>{Number.isFinite(likes) ? likes : 0}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Like" accessibilityState={{ selected: liked }} hitSlop={{ top: 4, bottom: 4 }} style={({ pressed }) => [styles.likeBtn, pressed && styles.likeBtnPressed]} onPress={handlePress}>
+          <AppIcon name="heart" color={liked ? "#E50914" : "#E5E7EF"} size={21} /><Text style={styles.likeText}>{Number.isFinite(likes) ? likes : 0}</Text>
         </Pressable>
       </Animated.View>
 
@@ -246,7 +246,6 @@ const COMMENTS_KEY = '@feed_comments_v1';
 const COMMENTS_DISABLED_KEY = '@feed_comments_disabled_v1';
 const NOTIFICATIONS_KEY = '@feed_notifications_v1';
 const CREATED_AT_KEY = '@feed_created_at_v1';
-const FOCUS_INCOMING_SEEN_KEY = '@focus_network_incoming_seen_v1';
 const PENDING_SHARE_KEY = 'viral.pendingShareToFeed';
 const EXTERNAL_POSTS_KEY = '@feed_external_posts_v1';
 const LOCAL_REPOSTS_KEY = '@feed_local_reposts_v1';
@@ -390,123 +389,7 @@ export default function FeedScreen({ go }: Props) {
   const [resolvedHandle, setResolvedHandle] = useState<string>('');
   const [resolvedAvatarUri, setResolvedAvatarUri] = useState<string>('');
 
-  const { incomingRequests, hydrateAll: hydrateFocusNetworkAll } = useFocusNetwork();
-
   const resolvedUserId: number | null = useMemo(() => resolveUserId(auth), [auth]);
-
-  const pendingFocusRequestsCount = useMemo(() => {
-    if (!Array.isArray(incomingRequests)) return 0;
-    return incomingRequests.length;
-  }, [incomingRequests]);
-
-  const [focusSeenCount, setFocusSeenCount] = useState<number>(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadSeen = async () => {
-      try {
-        const raw = await AsyncStorage.getItem(FOCUS_INCOMING_SEEN_KEY);
-        const n = raw != null ? Number(raw) : 0;
-        if (!cancelled) setFocusSeenCount(Number.isFinite(n) ? Math.max(0, n) : 0);
-      } catch {
-        if (!cancelled) setFocusSeenCount(0);
-      }
-    };
-    loadSeen();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    hydrateFocusNetworkAll({ userId: resolvedUserId });
-    if (!resolvedUserId) return;
-
-    const tmr = setInterval(() => {
-      hydrateFocusNetworkAll({ userId: resolvedUserId });
-    }, 9000);
-
-    return () => clearInterval(tmr);
-  }, [resolvedUserId, hydrateFocusNetworkAll]);
-
-  const hasNewFocusRequests = pendingFocusRequestsCount > focusSeenCount;
-
-  const badgePulse = useRef(new Animated.Value(0)).current;
-  const badgePop = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    if (!hasNewFocusRequests) {
-      badgePulse.stopAnimation();
-      badgePulse.setValue(0);
-      return;
-    }
-
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(badgePulse, {
-          toValue: 1,
-          duration: 460,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(badgePulse, {
-          toValue: 0,
-          duration: 460,
-          easing: Easing.in(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-
-    loop.start();
-    return () => loop.stop();
-  }, [hasNewFocusRequests, badgePulse]);
-
-  const lastPendingRef = useRef<number>(0);
-  useEffect(() => {
-    const prev = lastPendingRef.current;
-    lastPendingRef.current = pendingFocusRequestsCount;
-
-    if (pendingFocusRequestsCount > prev) {
-      badgePop.setValue(1);
-      Animated.sequence([
-        Animated.spring(badgePop, {
-          toValue: 1.22,
-          useNativeDriver: true,
-          friction: 4,
-          tension: 160,
-        }),
-        Animated.spring(badgePop, {
-          toValue: 1,
-          useNativeDriver: true,
-          friction: 4,
-          tension: 160,
-        }),
-      ]).start();
-    }
-  }, [pendingFocusRequestsCount, badgePop]);
-
-  const pulseScale = badgePulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.14],
-  });
-
-  const pulseOpacity = badgePulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.72],
-  });
-
-  const combinedScale = Animated.multiply(pulseScale, badgePop);
-
-  const markFocusRequestsSeen = async () => {
-    try {
-      const n = pendingFocusRequestsCount;
-      setFocusSeenCount(n);
-      await AsyncStorage.setItem(FOCUS_INCOMING_SEEN_KEY, String(n));
-    } catch {
-      // ignore
-    }
-  };
 
   // ✅ profile -> storage fallback
   useEffect(() => {
@@ -832,6 +715,7 @@ export default function FeedScreen({ go }: Props) {
   };
 
   const safeLikeAndTrack = (p: Post) => {
+    if ((p as any).likedByMe) return;
     safeLike(p);
 
     const postId = String((p as any)?.id ?? '');
@@ -853,7 +737,11 @@ export default function FeedScreen({ go }: Props) {
   const renderLikeActions = (post: Post, likes: number) => {
     return (
       <View style={styles.likeActionsWrap}>
-        <AnimatedLikeButton likes={likes} onPress={() => safeLikeAndTrack(post)} />
+        <AnimatedLikeButton
+          likes={likes}
+          liked={!!(post as any).likedByMe || !!localLikedUsersByPost[String(post.id)]?.length}
+          onPress={() => safeLikeAndTrack(post)}
+        />
         <Pressable
           accessibilityRole="button" accessibilityLabel={t("feed.likes.title", "Beğenenler")} style={({ pressed }) => [styles.likesListBtn, pressed && styles.likesListBtnPressed]}
           onPress={(e: any) => {
@@ -972,36 +860,12 @@ export default function FeedScreen({ go }: Props) {
     }
   };
 
-  // ✅ Feed'i arka planda da güncel tut
+  // The store owns periodic refresh. Only refresh here when returning to the app.
   useEffect(() => {
-    let alive = true;
-
-    const tick = async () => {
-      try {
-        await safeHydrate({ silent: true });
-      } catch {}
-    };
-
-    tick();
-
-    const iv = setInterval(() => {
-      if (!alive) return;
-      tick();
-    }, 9000);
-
     const sub = AppState.addEventListener('change', st => {
-      if (st === 'active') {
-        tick();
-      }
+      if (st === 'active') void safeHydrate({ silent: true });
     });
-
-    return () => {
-      alive = false;
-      clearInterval(iv);
-      try {
-        sub.remove();
-      } catch {}
-    };
+    return () => sub.remove();
   }, []);
 
   const apiBase = useMemo(() => String(API_BASE_URL || '').replace(/\/+$/, ''), []);
@@ -1601,8 +1465,17 @@ export default function FeedScreen({ go }: Props) {
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 70 }).current;
 
+  const feedLength = useRef(0);
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (landscapeFullscreenRef.current) return;
+
+    const lastVisible = viewableItems?.reduce(
+      (last: number, item: any) => Math.max(last, item.index ?? -1), -1,
+    ) ?? -1;
+    if (lastVisible >= 0 && feedLength.current - lastVisible - 1 <= REMOTE_FEED_PAGE_SIZE) {
+      const state = useFeed.getState();
+      if (state.hasMore && !state.loadingMore) void state.loadMore();
+    }
 
     const av = activeVideoRef.current;
     if (!av?.listItemId) return;
@@ -2129,6 +2002,7 @@ export default function FeedScreen({ go }: Props) {
     arr.sort((a, b) => getPostSortTs(b as any) - getPostSortTs(a as any));
     return arr;
   }, [filteredPosts, createdAtByPost]);
+  feedLength.current = sortedFilteredPosts.length;
 
   // 🎬 Akan / Sinema Feed: mevcut kronolojik akışı kullanan alternatif izleme modu.
   // Normal feed verisine/sıralamasına müdahale etmez.
@@ -2451,7 +2325,7 @@ export default function FeedScreen({ go }: Props) {
     loadingMore,
   ]);
 
-  // Son karta varmadan bir sonraki sayfayı iste; böylece 50'lik sayfa sınırında
+  // Son karta varmadan bir sonraki sayfayı iste; böylece 20'lik sayfa sınırında
   // Akan Akış beklemeden devam edebilir. Asıl hasMore/cursor kararı useFeed store'undadır.
   useEffect(() => {
     if (!cinemaVisible || cinemaMode !== 'all') return;
@@ -3062,7 +2936,6 @@ const closeImageViewer = () => {
     setRefreshing(true);
     try {
       await safeHydrate({ silent: true });
-      hydrateFocusNetworkAll({ userId: resolvedUserId });
 
       try {
         const raw = await AsyncStorage.getItem(PENDING_SHARE_KEY);
@@ -3493,7 +3366,7 @@ const renderFullPostCard = (
                 <Text style={styles.commentsOffText}>{t('feed.comments.offLabel', 'Yorumlar kapalı')}</Text>
               </View>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel={t("feed.comments.title", "Yorumlar")} style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t("feed.comments.title", "Yorumlar")} hitSlop={{ top: 4, bottom: 4 }} style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
                 <AppIcon name="message" color="#ABB1C0" size={20} /><Text style={styles.commentBtnText}>{commentCount}</Text>
               </Pressable>
             )}
@@ -3848,7 +3721,7 @@ const renderFullPostCard = (
               <Text style={styles.commentsOffText}>{t('feed.comments.offLabel', 'Yorumlar kapalı')}</Text>
             </View>
           ) : (
-            <Pressable style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("feed.comments.title", "Yorumlar")} hitSlop={{ top: 4, bottom: 4 }} style={({ pressed }) => [styles.commentBtn, pressed && styles.commentBtnPressed]} onPress={() => openComments(base)}>
               <AppIcon name="message" color="#ABB1C0" size={20} /><Text style={styles.commentBtnText}>{commentCount}</Text>
             </Pressable>
           )}

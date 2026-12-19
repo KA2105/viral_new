@@ -1083,7 +1083,8 @@ const AppContent: React.FC = () => {
 
   const auth = useAuth() as any;
   useEffect(() => {
-    if (auth?.sessionActive && auth?.backendUserId) void useFocusNetwork.getState().hydrateAll({ userId: auth.backendUserId });
+    // Clear account-specific data here. Focus loads its lists when opened.
+    useFocusNetwork.getState().setOwner(auth?.sessionActive ? auth.backendUserId ?? null : null);
   }, [auth?.sessionActive, auth?.backendUserId]);
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener('viral_navigate', (screen: string) => { if (screen === 'Profile') setCurrentScreen('Profile'); });

@@ -41,6 +41,7 @@ type FocusNetworkState = {
   hydrateError: boolean;
 
   // actions
+  setOwner: (userId: number | null) => void;
   hydrateAll: (params: { userId: number | null }) => Promise<void>;
   searchUsers: (params: { userId: number | null; q: string }) => Promise<void>;
   sendFriendRequest: (params: { userId: number; toUserId: number }) => Promise<any>;
@@ -65,19 +66,6 @@ function header(userId: number | null): Record<string, string> {
     h['x-user-id'] = String(userId);
   }
   return h;
-}
-
-function normalizeUserName(user: any): string {
-  const fullName = user?.fullName != null ? String(user.fullName).trim() : '';
-  const displayName = user?.displayName != null ? String(user.displayName).trim() : '';
-  const handle = user?.handle != null ? String(user.handle).trim().replace(/^@/, '') : '';
-
-  return (fullName || displayName || handle || '').toLocaleLowerCase('tr-TR');
-}
-
-function sortUsersByName<T extends any>(items: T[]): T[] {
-  const arr = Array.isArray(items) ? [...items] : [];
-  return arr.sort((a: any, b: any) => normalizeUserName(a).localeCompare(normalizeUserName(b), 'tr'));
 }
 
 function getUserKey(user: any): string {
@@ -127,7 +115,8 @@ function mergeUsersByKey(...lists: any[][]): PublicUser[] {
     });
   });
 
-  return sortUsersByName(Array.from(map.values())) as PublicUser[];
+  // FocusNetworkScreen orders discovery by date and the other lists by name.
+  return Array.from(map.values()) as PublicUser[];
 }
 
 async function fetchUsersSearch(userId: number | null, q: string = ''): Promise<PublicUser[]> {
@@ -172,7 +161,7 @@ async function fetchUsersSearch(userId: number | null, q: string = ''): Promise<
     if (added === 0 || all.length === before) break;
   }
 
-  return sortUsersByName(all) as PublicUser[];
+  return all as PublicUser[];
 }
 
 let focusOwner: number | null | undefined;
@@ -187,11 +176,18 @@ export const useFocusNetwork = create<FocusNetworkState>((set, get) => ({
 
   hydrateError: false,
 
+  setOwner: userId => {
+    if (focusOwner === userId) return;
+    focusOwner = userId;
+    searchVersion++;
+    set({ friends: [], incomingRequests: [], discover: [], hydrated: false, hydrateError: false });
+  },
+
   hydrateAll: ({ userId }) => {
     if (hydrationPromise && hydrationOwner === userId) return hydrationPromise;
     hydrationOwner = userId;
     const operation = (async () => {
-    if (focusOwner !== userId) { focusOwner = userId; set({ friends: [], incomingRequests: [], discover: [], hydrated: false }); }
+    get().setOwner(userId);
     try {
       // Fetch independent lists concurrently; keep showing the previous list during refresh.
       const authenticated = typeof userId === 'number' && Number.isFinite(userId);
