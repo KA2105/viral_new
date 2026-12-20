@@ -1,5 +1,6 @@
 package com.viral_new
 
+import androidx.activity.enableEdgeToEdge
 import android.content.Intent
 import android.content.IntentSender.SendIntentException
 import android.net.Uri
@@ -44,6 +45,7 @@ class MainActivity : ReactActivity() {
     DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
     appUpdateManager = AppUpdateManagerFactory.create(this)
