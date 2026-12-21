@@ -3,10 +3,11 @@ import { PrismaClient, Prisma } from '@prisma/client';
 import crypto from 'crypto';
 import { registerChainMedia, registerChainPostGuard, publishChainEvent, validateChainMedia, mediaIds } from './chainContent';
 import { registerChainWorkflow } from './chainWorkflow';
+import { createChainApprovalNotice, ChainApprovalDelivery } from './chainApprovalNotice';
 import { chainBadge, proPolicy } from './proPolicy';
 
 const DAY = 86400000;
-export function registerChains(app: Express, db: PrismaClient) {
+export function registerChains(app: Express, db: PrismaClient, deliverApproval: ChainApprovalDelivery) {
   app.get('/chain/:id', async (req, res) => {
     try {
       const id = Number(req.params.id), code = String(req.query.invite || '');
@@ -109,7 +110,7 @@ export function registerChains(app: Express, db: PrismaClient) {
       if (!Number.isSafeInteger(targetMemberCount) || targetMemberCount < 2 || targetMemberCount > 1000000) throw new Error('invalid-chain');
       if (description.length < 10 || !title || title.length > 100 || description.length > 3000 || (endsAt && (!Number.isFinite(endsAt.getTime()) || endsAt.getTime() <= Date.now()))) throw new Error('invalid-chain');
       await maintain();
-      const chain = await db.$transaction(async tx => {
+      const { chain, notice } = await db.$transaction(async tx => {
         const user = await tx.user.findUniqueOrThrow({ where: { id: req.authUserId! } });
         await validateChainMedia(tx, selectedMedia, user);
         if (!proPolicy(user).canStartChain) throw new Error('pro-required');
@@ -119,10 +120,15 @@ export function registerChains(app: Express, db: PrismaClient) {
         if (latest && Date.now() - latest.createdAt.getTime() < 7 * DAY) throw new Error('chain-cooldown');
         const autoApprove = user.role === 'admin';
         const createdChain = await tx.viralChain.create({ data: { creatorId: user.id, title, description, endsAt, targetMemberCount, proofType, mediaIds: JSON.stringify(selectedMedia), rulesAcceptedAt: new Date(), moderationStatus: autoApprove ? 'approved' : 'pending', ...(autoApprove ? { reviewedBy: user.id, reviewedAt: new Date() } : {}), isPrivate: req.body?.isPrivate === true, members: { create: { userId: user.id, inviteCode: crypto.randomUUID() } } }, include: { ...include, members: { where: { userId: user.id } } } });
-        if (autoApprove) await publishChainEvent(tx, createdChain, user, 'launch');
-        return createdChain;
+        let notice = null;
+        if (autoApprove) {
+          const post = await publishChainEvent(tx, createdChain, user, 'launch');
+          notice = await createChainApprovalNotice(tx, createdChain, user, post.id);
+        }
+        return { chain: createdChain, notice };
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       res.status(201).json(summary(chain, req.authUserId!));
+      if (notice) void deliverApproval(notice).catch(() => console.warn('[CHAIN APPROVAL] delivery failed'));
     } catch (e) { fail(res, e); }
   });
   app.post('/chains/:id/join', auth, async (req, res) => {
@@ -155,5 +161,5 @@ export function registerChains(app: Express, db: PrismaClient) {
       res.status(result.count ? 200 : 404).json({ ok: !!result.count });
     } catch (e) { fail(res, e); }
   });
-  registerChainWorkflow(app, db, auth, summary, include);
+  registerChainWorkflow(app, db, auth, summary, include, deliverApproval);
 }

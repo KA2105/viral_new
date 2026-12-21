@@ -1,7 +1,8 @@
 import { Express, RequestHandler } from 'express';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { chainVisible, chainMediaInfo, mediaIds, publishChainEvent, validateChainMedia } from './chainContent';
-export function registerChainWorkflow(app: Express, db: PrismaClient, auth: RequestHandler, summary: (chain: any, me: number) => any, include: any) {
+import { createChainApprovalNotice, ChainApprovalDelivery } from './chainApprovalNotice';
+export function registerChainWorkflow(app: Express, db: PrismaClient, auth: RequestHandler, summary: (chain: any, me: number) => any, include: any, deliverApproval: ChainApprovalDelivery) {
   const failure = (res: any, e: any) => res.status(e?.code === 'P2034' ? 409 : 400).json({ error: ['proof-required','chain-media-limit','invalid-chain-media','rules-required'].includes(e?.message) ? e.message : 'chain-not-available' });
   const admin: RequestHandler = async (req, res, next) => { try { const user = await db.user.findUnique({ where: { id: req.authUserId! } }); if (user?.role !== 'admin') return res.sendStatus(403); next(); } catch { res.sendStatus(500); } };
   app.get('/chains/:id', auth, async (req, res) => {
@@ -57,7 +58,7 @@ export function registerChainWorkflow(app: Express, db: PrismaClient, auth: Requ
     try {
       const decision = req.body?.decision, reason = String(req.body?.reason || '').trim().slice(0,1000);
       if (!['approved','rejected'].includes(decision) || (decision === 'rejected' && reason.length < 3)) return res.sendStatus(400);
-      await db.$transaction(async tx => {
+      const notice = await db.$transaction(async tx => {
         const chain = await tx.viralChain.findUniqueOrThrow({ where: { id: Number(req.params.id) } });
         if (chain.creatorId === req.authUserId) throw new Error('self-review');
         if (decision === 'approved' && chain.moderationStatus !== 'pending') throw new Error('already-reviewed');
@@ -65,9 +66,13 @@ export function registerChainWorkflow(app: Express, db: PrismaClient, auth: Requ
         if (decision === 'approved') {
           const creator = await tx.user.findUniqueOrThrow({ where: { id: chain.creatorId } });
           await validateChainMedia(tx, JSON.parse(chain.mediaIds), creator);
-          await publishChainEvent(tx, chain, creator, 'launch');
+          const post = await publishChainEvent(tx, chain, creator, 'launch');
+          return createChainApprovalNotice(tx, chain, creator, post.id);
         }
-      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); res.json({ ok:true });
+        return null;
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      res.json({ ok:true });
+      if (notice) void deliverApproval(notice).catch(() => console.warn('[CHAIN APPROVAL] delivery failed'));
     } catch (e) { failure(res,e); }
   });
   app.post('/admin/chain-proofs/:id/review', auth, admin, async (req, res) => {

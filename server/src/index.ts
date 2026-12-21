@@ -197,7 +197,7 @@ function authMiddleware(req: express.Request, res: express.Response, next: expre
 app.use(authMiddleware);
 app.use('/bridge', bridgeRouter);
 registerPro(app, prisma);
-registerChains(app, prisma);
+registerChains(app, prisma, deliverChainApproval);
 registerAds(app, prisma);
 
 // -------------------- Helpers --------------------
@@ -939,6 +939,42 @@ if (!mailer) {
   });
 }
 
+async function deliverChainApproval(
+  notice: import('./chainApprovalNotice').ChainApprovalNotice
+): Promise<void> {
+  const sendEmail = async () => {
+    if (!mailer || !notice.email) return;
+    await mailer.sendMail({
+      from: smtpFrom,
+      to: notice.email,
+      subject: 'Viral - ' + notice.title,
+      text: notice.message + '\n\nViral Network',
+    });
+  };
+
+  const sendPush = async () => {
+    await sendPushToUsers({
+      userIds: [notice.userId],
+      title: 'Viral - ' + notice.title,
+      body: notice.message,
+      type: 'chain-approved',
+      postId: notice.postId,
+    });
+  };
+
+  await Promise.allSettled([
+    sendEmail().catch(() => {
+      console.warn('[CHAIN APPROVAL] email failed', {
+        userId: notice.userId, postId: notice.postId,
+      });
+    }),
+    sendPush().catch(() => {
+      console.warn('[CHAIN APPROVAL] push failed', {
+        userId: notice.userId, postId: notice.postId,
+      });
+    }),
+  ]);
+}
 async function sendResetPasswordEmail(to: string, code: string) {
   if (!mailer) {
     console.log('[RESET PASSWORD][DEV CODE]', { to, code });
