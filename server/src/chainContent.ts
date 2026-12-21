@@ -10,7 +10,7 @@ import { activeAdWhere } from './adPolicy';
 
 export const chainVisible = (me: number): Prisma.ViralChainWhereInput => ({ moderationStatus: 'approved', OR: [{ isPrivate: false }, { creatorId: me }, { members: { some: { userId: me } } }] });
 export function chainPostVisible(me = 0): Prisma.PostWhereInput {
-  return { OR: [{ chainId: null }, { chain: chainVisible(me), OR: [{ audience: 'public' }, ...(me ? [{ userId: me }, { audience: 'chain', chain: { members: { some: { userId: me } } } }, { audience: 'focus', user: { OR: [{ friendshipsAsUser1: { some: { user2Id: me } } }, { friendshipsAsUser2: { some: { user1Id: me } } }] } }] : [])] }] };
+  return { OR: [{ chainId: null }, { NOT: { postType: 'chain-join' }, chain: chainVisible(me), OR: [{ audience: 'public' }, ...(me ? [{ userId: me }, { audience: 'chain', chain: { members: { some: { userId: me } } } }, { audience: 'focus', user: { OR: [{ friendshipsAsUser1: { some: { user2Id: me } } }, { friendshipsAsUser2: { some: { user1Id: me } } }] } }] : [])] }] };
 }
 export async function chainMediaInfo(db: any, raw: string) {
   const ids: string[] = JSON.parse(raw || '[]'); const files = ids.length ? await db.chainMedia.findMany({where:{id:{in:ids}},select:{id:true,kind:true}}) : [];

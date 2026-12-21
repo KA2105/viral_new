@@ -117,7 +117,10 @@ export function registerChains(app: Express, db: PrismaClient) {
         const latest = await tx.viralChain.findFirst({ where: { creatorId: user.id }, orderBy: { createdAt: 'desc' } });
         if (await tx.viralChain.count({ where: { creatorId: user.id, archived: false } })) throw new Error('active-chain-exists');
         if (latest && Date.now() - latest.createdAt.getTime() < 7 * DAY) throw new Error('chain-cooldown');
-        return tx.viralChain.create({ data: { creatorId: user.id, title, description, endsAt, targetMemberCount, proofType, mediaIds: JSON.stringify(selectedMedia), rulesAcceptedAt: new Date(), moderationStatus: 'pending', isPrivate: req.body?.isPrivate === true, members: { create: { userId: user.id, inviteCode: crypto.randomUUID() } } }, include: { ...include, members: { where: { userId: user.id } } } });
+        const autoApprove = user.role === 'admin';
+        const createdChain = await tx.viralChain.create({ data: { creatorId: user.id, title, description, endsAt, targetMemberCount, proofType, mediaIds: JSON.stringify(selectedMedia), rulesAcceptedAt: new Date(), moderationStatus: autoApprove ? 'approved' : 'pending', ...(autoApprove ? { reviewedBy: user.id, reviewedAt: new Date() } : {}), isPrivate: req.body?.isPrivate === true, members: { create: { userId: user.id, inviteCode: crypto.randomUUID() } } }, include: { ...include, members: { where: { userId: user.id } } } });
+        if (autoApprove) await publishChainEvent(tx, createdChain, user, 'launch');
+        return createdChain;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       res.status(201).json(summary(chain, req.authUserId!));
     } catch (e) { fail(res, e); }
@@ -140,7 +143,7 @@ export function registerChains(app: Express, db: PrismaClient) {
         if (parent && await tx.chainMember.count({ where: { chainId: id, parentMemberId: parent.id } }) >= 3) throw new Error('invite-limit');
         const created = await tx.chainMember.create({ data: { userId: user.id, chainId: id, parentMemberId: parent?.id, inviteCode: crypto.randomUUID() } });
         await tx.viralChain.update({ where: { id }, data: { lastActivityAt: new Date(), remindedAt: null } });
-        await publishChainEvent(tx, chain, user, 'join');
+        // Membership is recorded without creating a feed card.
         return created;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
       res.json({ membership: member });
